@@ -1,5 +1,4 @@
 import {ObjectId} from 'mongodb';
-import {dbConnection} from '../config/mongoConnection.js';
 import {categories, equipment, loans, users, waitlistEntries} from '../config/mongoCollections.js';
 import {checkEnum, checkId, checkOptionalString, ENUMS, sanitize} from '../helpers/validation.js';
 
@@ -7,31 +6,22 @@ const DAY = 86400000;
 const HOUR = 3600000;
 const availableItem = {status: 'available', condition: {$ne: 'damaged'}};
 
-export const withLoanTransaction = async (work) => {
-  const db = await dbConnection();
-  try {
-    return await db.client.withSession((session) =>
-      session.withTransaction(() => work(session), {
-        readConcern: {level: 'snapshot'},
-        writeConcern: {w: 'majority'}
-      })
-    );
-  } catch (error) {
-    if (error.code === 20 && error.codeName === 'IllegalOperation') {
-      throw 'This operation needs MongoDB running as a replica set.';
-    }
-    throw error;
-  }
+// Serialize Part E writes in this app process. Database filters still guard item ownership.
+let lastOperation = Promise.resolve();
+export const runLoanOperation = (work) => {
+  const result = lastOperation.then(work);
+  lastOperation = result.catch(() => {});
+  return result;
 };
 
-export const updateCurrent = async (collection, filter, update, session, message) => {
-  const result = await collection.updateOne(filter, update, {session});
+export const updateCurrent = async (collection, filter, update, message) => {
+  const result = await collection.updateOne(filter, update);
   if (result.matchedCount !== 1) throw message;
 };
 
 const overdueFilter = (now) => ({status: 'active', dueDate: {$type: 'date', $lt: now}});
 
-export const userHasOverdueLoan = async (userId, {now = new Date(), session} = {}) => {
+export const userHasOverdueLoan = async (userId, {now = new Date()} = {}) => {
   const collection = await loans();
   return Boolean(
     await collection.findOne(
@@ -39,29 +29,24 @@ export const userHasOverdueLoan = async (userId, {now = new Date(), session} = {
         userId: checkId(userId, 'borrower'),
         ...overdueFilter(now)
       },
-      {session, projection: {_id: 1}}
+      {projection: {_id: 1}}
     )
   );
 };
 
-export const getLoanCategory = async (item, session) => {
+export const getLoanCategory = async (item) => {
   const collection = await categories();
-  const category = await collection.findOne({_id: item.categoryId}, {session});
+  const category = await collection.findOne({_id: item.categoryId});
   if (!category) throw 'This item has no loan policy.';
   return category;
 };
 
-export const checkBorrowingPolicy = async (userId, category, now, session) => {
+export const checkBorrowingPolicy = async (userId, category, now) => {
   const userCollection = await users();
-  // Serialize checkout decisions for the same borrower, even for different items.
-  await updateCurrent(
-    userCollection,
-    {_id: userId, isActive: true},
-    {$inc: {loanPolicyVersion: 1}},
-    session,
-    'The borrower account is unavailable.'
-  );
-  if (await userHasOverdueLoan(userId, {now, session})) {
+  if (!(await userCollection.findOne({_id: userId, isActive: true}, {projection: {_id: 1}}))) {
+    throw 'The borrower account is unavailable.';
+  }
+  if (await userHasOverdueLoan(userId, {now})) {
     throw 'This borrower has an overdue loan and cannot borrow another item.';
   }
   if (!Number.isInteger(category.maxConcurrentPerUser) || category.maxConcurrentPerUser < 1) {
@@ -69,15 +54,12 @@ export const checkBorrowingPolicy = async (userId, category, now, session) => {
   }
   const collection = await loans();
   const held = await collection
-    .aggregate(
-      [
-        {$match: {userId, status: 'active'}},
-        {$lookup: {from: 'equipment', localField: 'equipmentId', foreignField: '_id', as: 'item'}},
-        {$match: {'item.categoryId': category._id}},
-        {$count: 'total'}
-      ],
-      {session}
-    )
+    .aggregate([
+      {$match: {userId, status: 'active'}},
+      {$lookup: {from: 'equipment', localField: 'equipmentId', foreignField: '_id', as: 'item'}},
+      {$match: {'item.categoryId': category._id}},
+      {$count: 'total'}
+    ])
     .next();
   if ((held?.total ?? 0) >= category.maxConcurrentPerUser) {
     throw 'This borrower has reached the limit for this equipment category.';
@@ -98,11 +80,11 @@ export const insertLoan = async ({
   loanType,
   adminId,
   reservation,
-  session,
+  finishIssue,
   now
 }) => {
-  const category = await getLoanCategory(item, session);
-  await checkBorrowingPolicy(userId, category, now, session);
+  const category = await getLoanCategory(item);
+  await checkBorrowingPolicy(userId, category, now);
   const loan = {
     _id: new ObjectId(),
     equipmentId: item._id,
@@ -120,6 +102,7 @@ export const insertLoan = async ({
     returnNote: null
   };
   const inventory = await equipment();
+  const collection = await loans();
   await updateCurrent(
     inventory,
     {_id: item._id, ...reservation},
@@ -131,13 +114,33 @@ export const insertLoan = async ({
         currentWaitlistEntryId: null
       }
     },
-    session,
     'This item is no longer ready to issue.'
   );
-  const collection = await loans();
-  await collection.insertOne(loan, {session});
+  try {
+    await collection.insertOne(loan);
+    if (finishIssue) await finishIssue();
+  } catch (error) {
+    await collection.deleteOne({_id: loan._id, status: 'active'});
+    await restoreLoanItem(inventory, item, loan._id);
+    throw error;
+  }
   return loan;
 };
+
+const restoreLoanItem = (inventory, item, loanId) =>
+  updateCurrent(
+    inventory,
+    {_id: item._id, status: 'checkedOut', currentLoanId: loanId},
+    {
+      $set: {
+        status: item.status,
+        currentLoanId: item.currentLoanId ?? null,
+        currentRequestId: item.currentRequestId ?? null,
+        currentWaitlistEntryId: item.currentWaitlistEntryId ?? null
+      }
+    },
+    'The equipment changed before checkout could be undone.'
+  );
 
 export const createLoan = (userId, equipmentId, loanType, adminId) => {
   userId = checkId(userId, 'borrower');
@@ -145,9 +148,9 @@ export const createLoan = (userId, equipmentId, loanType, adminId) => {
   loanType = checkEnum(loanType, 'loan type', ENUMS.loanType);
   adminId = checkId(adminId, 'administrator');
 
-  return withLoanTransaction(async (session) => {
+  return runLoanOperation(async () => {
     const inventory = await equipment();
-    const item = await inventory.findOne({_id: equipmentId, ...availableItem}, {session});
+    const item = await inventory.findOne({_id: equipmentId, ...availableItem});
     if (!item) throw 'This equipment is no longer available.';
     return insertLoan({
       item,
@@ -156,7 +159,6 @@ export const createLoan = (userId, equipmentId, loanType, adminId) => {
       loanType,
       adminId,
       reservation: availableItem,
-      session,
       now: new Date()
     });
   });
@@ -237,18 +239,18 @@ export const getOverdueLoans = async (search = '') => {
     .map((loan) => ({...loan, daysOverdue: Math.ceil((now - loan.dueDate) / DAY)}));
 };
 
-export const nextAvailableState = async (item, now, session) => {
+export const nextAvailableState = async (item, now) => {
   if (item.condition === 'damaged') {
     return {status: 'outOfService', currentWaitlistEntryId: null};
   }
   const queue = await waitlistEntries();
   const next = await queue.findOne(
     {equipmentId: item._id, status: 'waiting'},
-    {sort: {joinedAt: 1, _id: 1}, session}
+    {sort: {joinedAt: 1, _id: 1}}
   );
   if (!next) return {status: 'available', currentWaitlistEntryId: null};
 
-  const category = await getLoanCategory(item, session);
+  const category = await getLoanCategory(item);
   if (!Number.isFinite(category.waitlistOfferHours) || category.waitlistOfferHours <= 0) {
     throw 'This category has an invalid waitlist offer window.';
   }
@@ -263,10 +265,18 @@ export const nextAvailableState = async (item, now, session) => {
         resolvedAt: null
       }
     },
-    session,
     'The waitlist changed. Please try again.'
   );
   return {status: 'onOffer', currentWaitlistEntryId: next._id};
+};
+
+export const undoWaitlistOffer = async (state, offeredAt) => {
+  if (!state.currentWaitlistEntryId) return;
+  const queue = await waitlistEntries();
+  await queue.updateOne(
+    {_id: state.currentWaitlistEntryId, status: 'offered', offeredAt},
+    {$set: {status: 'waiting', offeredAt: null, offerExpiresAt: null, resolvedAt: null}}
+  );
 };
 
 export const processReturn = (loanId, condition, note, adminId) => {
@@ -277,47 +287,67 @@ export const processReturn = (loanId, condition, note, adminId) => {
   if (note.length > 500) throw 'Return notes must be 500 characters or fewer.';
   note = sanitize(note);
 
-  return withLoanTransaction(async (session) => {
+  return runLoanOperation(async () => {
     const now = new Date();
     const collection = await loans();
     const inventory = await equipment();
-    const loan = await collection.findOne({_id: loanId, status: 'active'}, {session});
+    const loan = await collection.findOne({_id: loanId, status: 'active'});
     if (!loan) throw 'This loan has already been returned or does not exist.';
     const itemFilter = {_id: loan.equipmentId, status: 'checkedOut', currentLoanId: loanId};
-    const item = await inventory.findOne(itemFilter, {session});
+    const item = await inventory.findOne(itemFilter);
     if (!item) throw 'The item is no longer assigned to this loan.';
 
-    const next = await nextAvailableState({...item, condition}, now, session);
     const record = {condition, note, recordedBy: adminId, recordedAt: now};
     const entries = [{...record, _id: new ObjectId(), eventType: 'return'}];
     if (condition === 'damaged') {
       entries.push({...record, _id: new ObjectId(), eventType: 'outOfService'});
     }
-    await updateCurrent(
-      inventory,
-      itemFilter,
-      {
-        $set: {...next, condition, currentLoanId: null, currentRequestId: null},
-        $push: {serviceHistory: {$each: entries}}
-      },
-      session,
-      'The item is no longer assigned to this loan.'
-    );
+    const returned = {
+      status: 'returned',
+      returnedAt: now,
+      returnedBy: adminId,
+      returnCondition: condition,
+      returnNote: note
+    };
     await updateCurrent(
       collection,
       {_id: loanId, status: 'active'},
-      {
-        $set: {
-          status: 'returned',
-          returnedAt: now,
-          returnedBy: adminId,
-          returnCondition: condition,
-          returnNote: note
-        }
-      },
-      session,
+      {$set: returned},
       'This loan has already been returned.'
     );
-    return next.status;
+    try {
+      const next = await nextAvailableState({...item, condition}, now);
+      try {
+        await updateCurrent(
+          inventory,
+          itemFilter,
+          {
+            $set: {...next, condition, currentLoanId: null, currentRequestId: null},
+            $push: {serviceHistory: {$each: entries}}
+          },
+          'The item is no longer assigned to this loan.'
+        );
+      } catch (error) {
+        await undoWaitlistOffer(next, now);
+        throw error;
+      }
+      return next.status;
+    } catch (error) {
+      await updateCurrent(
+        collection,
+        {_id: loanId, ...returned},
+        {
+          $set: {
+            status: 'active',
+            returnedAt: null,
+            returnedBy: null,
+            returnCondition: null,
+            returnNote: null
+          }
+        },
+        'The return changed before it could be undone.'
+      );
+      throw error;
+    }
   });
 };
