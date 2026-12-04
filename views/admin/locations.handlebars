@@ -1,0 +1,44 @@
+{{!-- core 6, the location list. part b --}}
+<h1>Locations</h1>
+ 
+<p>
+    <a href="/admin/equipment">Back to equipment</a>
+    <a href="/admin/equipment/locations/new">Add Location</a>
+</p>
+ 
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Building</th>
+            <th>Room</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each locations}}
+            <tr>
+                <td>{{name}}</td>
+                <td>{{building}}</td>
+                <td>{{room}}</td>
+                <td>
+                    {{#if isActive}}
+                        Yes
+                    {{else}}
+                        No
+                    {{/if}}
+                </td>
+                <td>
+                    <a href="/admin/equipment/locations/{{_id}}/edit">Edit</a>
+                    {{!-- turns the location on or off, nothing is ever deleted --}}
+                    <form class="inline-form" action="/admin/equipment/locations/{{_id}}/active" method="POST">
+                        <input type="hidden" name="isActive" value="{{toggleValue}}">
+                        <button type="submit" class="secondary">{{toggleLabel}}</button>
+                    </form>
+                </td>
+            </tr>
+        {{/each}}
+    </tbody>
+</table>
+ 

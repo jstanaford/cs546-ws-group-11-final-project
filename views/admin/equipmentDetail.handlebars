@@ -1,0 +1,152 @@
+{{!-- core 6, one piece of equipment and its actions. part b --}}
+<h1>{{item.name}}</h1>
+ 
+<p>
+    <a href="/admin/equipment">Back to equipment</a>
+    <a href="/admin/equipment/{{item._id}}/edit">Edit</a>
+</p>
+ 
+{{#if error}}
+    <p class="error" id="client-error">{{error}}</p>
+{{/if}}
+ 
+<fieldset>
+    <legend>Details</legend>
+    <dl>
+        <dt>Asset Tag:</dt>
+        <dd>{{item.assetTag}}</dd>
+ 
+        <dt>Status:</dt>
+        <dd>{{item.status}}</dd>
+ 
+        <dt>Condition:</dt>
+        <dd>{{item.condition}}</dd>
+ 
+        <dt>Category:</dt>
+        <dd>{{categoryName}}</dd>
+ 
+        <dt>Location:</dt>
+        <dd>{{locationName}}</dd>
+ 
+        <dt>Manufacturer:</dt>
+        <dd>{{item.manufacturer}}</dd>
+ 
+        <dt>Model:</dt>
+        <dd>{{item.model}}</dd>
+ 
+        <dt>Description:</dt>
+        <dd>{{item.description}}</dd>
+ 
+        <dt>Added:</dt>
+        <dd>{{createdAt}}</dd>
+    </dl>
+ 
+    {{#if specs.length}}
+        <h3>Specifications</h3>
+        <dl>
+            {{#each specs}}
+                <dt>{{key}}:</dt>
+                <dd>{{value}}</dd>
+            {{/each}}
+        </dl>
+    {{/if}}
+</fieldset>
+ 
+{{!-- only the actions that make sense for the current status are shown --}}
+{{#if canOutOfService}}
+    <form id="out-of-service-form" class="ajax-form" action="/admin/equipment/{{item._id}}/outofservice" method="POST" novalidate>
+        <fieldset>
+            <legend>Take Out of Service</legend>
+ 
+            <label for="oosCondition">Condition</label>
+            <select name="condition" id="oosCondition" required>
+                <option value="">Choose a condition</option>
+                {{#each conditionOptions}}
+                    <option value="{{value}}">{{label}}</option>
+                {{/each}}
+            </select>
+ 
+            <label for="oosNote">Note</label>
+            <textarea name="note" id="oosNote" rows="3" required></textarea>
+ 
+            <button type="submit">Take Out of Service</button>
+        </fieldset>
+    </form>
+{{/if}}
+ 
+{{#if canReturnToService}}
+    <form id="return-to-service-form" class="ajax-form" action="/admin/equipment/{{item._id}}/returntoservice" method="POST" novalidate>
+        <fieldset>
+            <legend>Return to Service</legend>
+ 
+            <label for="rtsCondition">Condition After Repair</label>
+            <select name="condition" id="rtsCondition" required>
+                <option value="">Choose a condition</option>
+                {{#each conditionOptions}}
+                    <option value="{{value}}">{{label}}</option>
+                {{/each}}
+            </select>
+ 
+            <label for="rtsNote">Note</label>
+            <textarea name="note" id="rtsNote" rows="3"></textarea>
+ 
+            <button type="submit">Return to Service</button>
+        </fieldset>
+    </form>
+{{/if}}
+ 
+{{#if canRetire}}
+    <form id="retire-form" action="/admin/equipment/{{item._id}}/retire" method="POST">
+        <fieldset>
+            <legend>Retire</legend>
+            <p class="field-hint">Retired items stay in the system with their history.</p>
+ 
+            <label for="retireNote">Note</label>
+            <textarea name="note" id="retireNote" rows="2"></textarea>
+ 
+            <button type="submit" class="secondary">Retire Item</button>
+        </fieldset>
+    </form>
+{{/if}}
+ 
+{{#if canReactivate}}
+    <form id="reactivate-form" action="/admin/equipment/{{item._id}}/reactivate" method="POST">
+        <fieldset>
+            <legend>Reactivate</legend>
+            <button type="submit">Reactivate Item</button>
+        </fieldset>
+    </form>
+{{/if}}
+ 
+<h2>Service History</h2>
+ 
+{{#if history.length}}
+    <table>
+        <thead>
+            <tr>
+                <th>When</th>
+                <th>Event</th>
+                <th>Condition</th>
+                <th>Note</th>
+                <th>By</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each history}}
+                <tr>
+                    <td>{{recordedAt}}</td>
+                    <td>{{eventType}}</td>
+                    <td>{{condition}}</td>
+                    <td>{{note}}</td>
+                    <td>{{recordedBy}}</td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+{{else}}
+    <p>No service history yet.</p>
+{{/if}}
+ 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/adminEquipment.js"></script>
+ 

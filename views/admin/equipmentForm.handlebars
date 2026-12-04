@@ -1,0 +1,74 @@
+{{!-- core 6, add and edit equipment. part b --}}
+<h1>{{title}}</h1>
+ 
+{{#if error}}
+    <p class="error" id="client-error">{{error}}</p>
+{{/if}}
+ 
+<form id="equipment-form" class="check-form" action="{{action}}" method="POST" novalidate>
+    <fieldset>
+        <legend>Item Details</legend>
+ 
+        <label for="assetTag">Asset Tag</label>
+        <input type="text" name="assetTag" id="assetTag" value="{{form.assetTag}}" required>
+ 
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" value="{{form.name}}" required>
+ 
+        <label for="manufacturer">Manufacturer</label>
+        <input type="text" name="manufacturer" id="manufacturer" value="{{form.manufacturer}}" required>
+ 
+        <label for="model">Model</label>
+        <input type="text" name="model" id="model" value="{{form.model}}" required>
+ 
+        <label for="description">Description</label>
+        <textarea name="description" id="description" rows="3">{{form.description}}</textarea>
+ 
+        <label for="categoryId">Category</label>
+        <select name="categoryId" id="categoryId" required>
+            <option value="">Choose a category</option>
+            {{#each categoryOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <label for="locationId">Location</label>
+        <select name="locationId" id="locationId" required>
+            <option value="">Choose a location</option>
+            {{#each locationOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <label for="iconType">Icon</label>
+        <select name="iconType" id="iconType" required>
+            <option value="">Choose an icon</option>
+            {{#each iconOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        {{!-- condition is only picked when adding, after that it changes through service events --}}
+        {{#if form.isEdit}}
+        {{else}}
+            <label for="condition">Condition</label>
+            <select name="condition" id="condition" required>
+                <option value="">Choose a condition</option>
+                {{#each conditionOptions}}
+                    <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+                {{/each}}
+            </select>
+        {{/if}}
+ 
+        <label for="specifications">Specifications</label>
+        <textarea name="specifications" id="specifications" rows="5">{{form.specifications}}</textarea>
+        <p class="field-hint">Optional. Write anything you want to note, like memory, processor or ports.</p>
+ 
+        <button type="submit">Save</button>
+        <a href="/admin/equipment">Cancel</a>
+    </fieldset>
+</form>
+ 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/adminEquipment.js"></script>
+ 
