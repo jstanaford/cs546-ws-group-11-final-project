@@ -1,0 +1,28 @@
+{{!-- core 6, add and edit a location. part b --}}
+<h1>{{title}}</h1>
+ 
+{{#if error}}
+    <p class="error" id="client-error">{{error}}</p>
+{{/if}}
+ 
+<form id="location-form" class="check-form" action="{{action}}" method="POST" novalidate>
+    <fieldset>
+        <legend>Location Details</legend>
+ 
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" value="{{form.name}}" required>
+ 
+        <label for="building">Building</label>
+        <input type="text" name="building" id="building" value="{{form.building}}" required>
+ 
+        <label for="room">Room or Floor</label>
+        <input type="text" name="room" id="room" value="{{form.room}}" required>
+ 
+        <button type="submit">Save</button>
+        <a href="/admin/equipment/locations">Cancel</a>
+    </fieldset>
+</form>
+ 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/adminEquipment.js"></script>
+ 

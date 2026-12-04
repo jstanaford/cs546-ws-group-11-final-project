@@ -1,0 +1,40 @@
+{{!-- core 6, add and edit a category. part b --}}
+<h1>{{title}}</h1>
+ 
+{{#if error}}
+    <p class="error" id="client-error">{{error}}</p>
+{{/if}}
+ 
+<form id="category-form" class="check-form" action="{{action}}" method="POST" novalidate>
+    <fieldset>
+        <legend>Category Details</legend>
+ 
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" value="{{form.name}}" required>
+ 
+        <label for="description">Description</label>
+        <textarea name="description" id="description" rows="2">{{form.description}}</textarea>
+ 
+        <label for="loanPeriodDays">Loan Period (days)</label>
+        <input type="number" name="loanPeriodDays" id="loanPeriodDays" value="{{form.loanPeriodDays}}" min="1" max="365" required>
+ 
+        <label for="renewalLimit">Renewal Limit</label>
+        <input type="number" name="renewalLimit" id="renewalLimit" value="{{form.renewalLimit}}" min="0" max="10" required>
+ 
+        <label for="maxConcurrentPerUser">Max Items Per User</label>
+        <input type="number" name="maxConcurrentPerUser" id="maxConcurrentPerUser" value="{{form.maxConcurrentPerUser}}" min="1" max="10" required>
+ 
+        <label for="waitlistOfferHours">Waitlist Offer Window (hours)</label>
+        <input type="number" name="waitlistOfferHours" id="waitlistOfferHours" value="{{form.waitlistOfferHours}}" min="1" max="168" required>
+ 
+        <label for="loanTerms">Loan Terms</label>
+        <textarea name="loanTerms" id="loanTerms" rows="4" required>{{form.loanTerms}}</textarea>
+ 
+        <button type="submit">Save</button>
+        <a href="/admin/equipment/categories">Cancel</a>
+    </fieldset>
+</form>
+ 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/adminEquipment.js"></script>
+ 
