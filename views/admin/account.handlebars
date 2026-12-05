@@ -1,0 +1,61 @@
+{{! core 10.b and 10.c, editing one account. part a }}
+<h1>{{account.firstName}} {{account.lastName}}</h1>
+
+{{#if error}}
+    <p class="error">{{error}}</p>
+{{/if}}
+
+{{#if success}}
+    <p class="success">{{success}}</p>
+{{/if}}
+
+<dl class="account-summary">
+    <dt>Role</dt>
+    <dd>{{account.role}}</dd>
+
+    <dt>Status</dt>
+    <dd>
+        {{#if account.isActive}}
+            active
+        {{else}}
+            deactivated
+        {{/if}}
+    </dd>
+
+    <dt>Created</dt>
+    <dd>{{account.createdAt}}</dd>
+</dl>
+
+{{#if isSelf}}
+    <p class="self-note">
+        This is your own account. The role and status controls are on the account list, and
+        they are not offered for your own account.
+    </p>
+{{/if}}
+
+<form id="edit-account-form" action="/admin/accounts/{{account._id}}" method="POST" novalidate>
+    <fieldset>
+        <legend>Account Details</legend>
+
+        <label for="firstName">First Name</label>
+        <input type="text" name="firstName" id="firstName" value="{{account.firstName}}" required>
+
+        <label for="lastName">Last Name</label>
+        <input type="text" name="lastName" id="lastName" value="{{account.lastName}}" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" value="{{account.email}}" required>
+
+        <label for="adminNotes">Notes</label>
+        <textarea name="adminNotes" id="adminNotes" rows="4">{{account.adminNotes}}</textarea>
+        <p class="field-hint">
+            Organization specific details. Visible to administrators only.
+        </p>
+
+        <button type="submit">Save Changes</button>
+    </fieldset>
+</form>
+
+<p><a href="/admin/accounts">Back to all accounts</a></p>
+
+<script src="/public/js/accounts.js"></script>
