@@ -1,0 +1,19 @@
+<h1>{{equipment.name}}</h1>
+
+<!--Change-->
+<img src="..." alt="{{equipment.iconType}}">
+<div class="info">
+    <p>Description: {{equipment.description}}</p>
+    <p>Model: {{equipment.model}}</p>
+    <p>Status: {{equipment.status}}</p>
+    <p>Condition: {{equipment.condition}}</p>
+    <p>Manufacturer: {{equipment.manufacturer}}</p>
+    <p>Location: {{location.name}}</p>
+    <p>Location Building: {{location.building}}</p>
+    <p>Category: {{category.name}}</p>
+    {{#each equipment.specifications}}
+    <p>{{@key}}: {{this}}</p>
+    {{/each}}
+</div>
+<a href="/requests/{{equipment._id}}" class="checkoutLink">Click here to Checkout!</a>
+
