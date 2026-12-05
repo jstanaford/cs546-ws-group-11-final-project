@@ -1,0 +1,59 @@
+{{! extra 2, the notification center. part a }}
+<h1>Notifications</h1>
+
+<p class="notification-counts">
+    <span id="unread-count">{{unreadCount}}</span> unread of {{notificationCount}}.
+</p>
+
+<p class="notification-error error" id="notification-error" role="alert" hidden></p>
+
+{{#if hasNotifications}}
+    <table>
+        <caption>Approval notifications for your account</caption>
+        <thead>
+            <tr>
+                <th scope="col">Status</th>
+                <th scope="col">Notification</th>
+                <th scope="col">Received</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each notifications}}
+                <tr class="notification-row {{#if this.isRead}}is-read{{else}}is-unread{{/if}}"
+                    data-id="{{this._id}}">
+                    <td class="notification-state">
+                        {{#if this.isRead}}
+                            read
+                        {{else}}
+                            unread
+                        {{/if}}
+                    </td>
+                    <td>{{this.message}}</td>
+                    <td>{{this.createdOn}}</td>
+                    <td>
+                        {{! the form works on its own if javascript is off. the script on this
+                            page intercepts it and posts the same thing with fetch instead }}
+                        <form class="read-toggle-form" action="/admin/notifications/{{this._id}}/read" method="POST">
+                            <input type="hidden" name="isRead" value="{{#if this.isRead}}false{{else}}true{{/if}}">
+                            <button type="submit">
+                                {{#if this.isRead}}
+                                    Mark unread
+                                {{else}}
+                                    Mark read
+                                {{/if}}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+{{else}}
+    <p class="empty">
+        Nothing here yet. Approving a checkout request puts a notification on every
+        administrator account, including this one.
+    </p>
+{{/if}}
+
+<script src="/public/js/notifications.js"></script>
