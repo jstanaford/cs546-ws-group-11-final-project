@@ -1,0 +1,33 @@
+.account,
+.availability-card,
+.popularity-card {
+    background-color: white;
+    color:rgb(21, 126, 170);
+    border: 1px solid rgb(21, 126, 170);
+    padding: 1.5rem;
+}
+.account,
+.availabilityDiv,
+.popularity-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.account,
+.availability-card,
+.popularity-card {
+    flex: 1 1 250px;
+}
+.accountInfo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.account {
+    flex: 1 1 250px;
+}
+main {
+    padding-bottom: 3rem;
+}

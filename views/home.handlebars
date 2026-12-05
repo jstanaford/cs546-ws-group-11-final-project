@@ -3,9 +3,9 @@
 <h1>Technology Checkout System</h1>
 <h2>Welcome to the Technology Checkout System! Here you can browse and checkout various technology items.</h2>
 
-<p>Users include administrators and regular patrons. As an administrator, you can manage the catalog and oversee checkouts. As a regular patron, you can browse the catalog and checkout technology items.</p>
+<p>Join us now. Users include administrators and regular patrons. As an administrator, you can manage the catalog and oversee checkouts. As a regular patron, you can browse the catalog and checkout technology items.</p>
 
-<section>
+<section class="accountInfo">
     <div class="account">
         <h3>Already have an account?</h3>
         <p>Login to your account to view your checkout history and manage your reservations.</p>
@@ -20,54 +20,33 @@
 <section>
     <h3>Available Items</h3>
 
-    <div class="availability-container">
-        <div class="availability-card">
-            <img src="..." alt="...">
-            <div class="availability-info">
-                <h4>Equipment Name</h4>
-                <p>Quantity Available</p>
+    <div class="availabilityDiv">
+        {{#each availableItems}}
+            <div class="availability-card">
+                <div class="availability-info">
+                    <h4>{{this.name}}</h4>
+                    <p>Quantity Available: {{this.quantity}}</p>
+                </div>
             </div>
-        </div>
-        <div class="availability-card">
-            <img src="..." alt="...">
-            <div class="availability-info">
-                <h4>Equipment Name</h4>
-                <p>Quantity Available</p>
-            </div>
-        </div>
-        <div class="availability-card">
-            <img src="..." alt="...">
-            <div class="availability-info">
-                <h4>Equipment Name</h4>
-                <p>Quantity Available</p>
-            </div>
-        </div>
-        <div class="availability-card">
-            <img src="..." alt="...">
-            <div class="availability-info">
-                <h4>Equipment Name</h4>
-                <p>Quantity Available</p>
-            </div>
-        </div>
+        {{else}}
+            <p>No equipment available</p>
+        {{/each}}
     </div>
 </section>
 
 <section>
     <h3>Popular Items</h3>
+
     <div class="popularity-container">
+        {{#each popularItems}}
             <div class="popularity-card">
-                <img src="..." alt="...">
                 <div class="popularity-info">
-                    <h4>Equipment Name</h4>
-                    <p>Total Checkouts: </p>
+                    <h4>{{this.name}}</h4>
+                    <p>Total Checkouts: {{this.checkouts}}</p>
                 </div>
             </div>
-            <div class="popularity-card">
-                <img src="..." alt="...">
-                <div class="popularity-info">
-                    <h4>Equipment Name</h4>
-                    <p>Total Checkouts: </p>
-                </div>
-            </div>
-        </div>
+        {{else}}
+            <p>No popular equipment available</p>
+        {{/each}}
+    </div>
 </section>
