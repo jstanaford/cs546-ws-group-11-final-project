@@ -1,0 +1,115 @@
+{{! core 10.a, every account in one list. part a }}
+<h1>Account Management</h1>
+
+{{#if error}}
+    <p class="error">{{error}}</p>
+{{/if}}
+
+{{#if success}}
+    <p class="success">{{success}}</p>
+{{/if}}
+
+<p class="account-counts">
+    {{accountCount}} accounts, {{adminCount}} of them administrators.
+</p>
+
+<table>
+    <caption>All user and administrator accounts</caption>
+    <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Notes</th>
+            <th scope="col">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each accounts}}
+            <tr>
+                <td><a href="/admin/accounts/{{this._id}}">{{this.lastName}}, {{this.firstName}}</a></td>
+                <td>{{this.email}}</td>
+                <td>{{this.role}}</td>
+                <td>
+                    {{#if this.isActive}}
+                        active
+                    {{else}}
+                        deactivated
+                    {{/if}}
+                </td>
+                <td class="notes-cell">{{this.adminNotes}}</td>
+                <td class="actions-cell">
+                    {{! core 10.d. an admin cannot demote or deactivate themselves, so those
+                    buttons are not shown on your own row. the data functions refuse it too }}
+                    {{#unless this.isSelf}}
+                        <form action="/admin/accounts/{{this._id}}/role" method="POST">
+                            {{#if this.isAdmin}}
+                                <input type="hidden" name="role" value="user">
+                                <button type="submit" class="secondary">Make Standard User</button>
+                            {{else}}
+                                <input type="hidden" name="role" value="admin">
+                                <button type="submit" class="secondary">Make Administrator</button>
+                            {{/if}}
+                        </form>
+
+                        <form action="/admin/accounts/{{this._id}}/active" method="POST">
+                            {{#if this.isActive}}
+                                <input type="hidden" name="isActive" value="false">
+                                <button type="submit" class="secondary">Deactivate</button>
+                            {{else}}
+                                <input type="hidden" name="isActive" value="true">
+                                <button type="submit" class="secondary">Reactivate</button>
+                            {{/if}}
+                        </form>
+
+                        <form action="/admin/accounts/{{this._id}}/delete" method="POST" class="delete-form">
+                            <button type="submit" class="danger">Delete</button>
+                        </form>
+                    {{else}}
+                        <span class="self-note">this is you</span>
+                    {{/unless}}
+                </td>
+            </tr>
+        {{/each}}
+    </tbody>
+</table>
+
+<h2>Create an Account</h2>
+
+<form id="create-account-form" action="/admin/accounts" method="POST" novalidate>
+    <fieldset>
+        <legend>New Account</legend>
+
+        <label for="firstName">First Name</label>
+        <input type="text" name="firstName" id="firstName" value="{{firstName}}" required>
+
+        <label for="lastName">Last Name</label>
+        <input type="text" name="lastName" id="lastName" value="{{lastName}}" required>
+
+        <label for="email">Email</label>
+        <input type="email" name="email" id="email" value="{{email}}" required>
+
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required>
+        <p class="field-hint">
+            At least 8 characters, with one uppercase letter and one number, and no spaces.
+        </p>
+
+        <label for="role">Role</label>
+        <select name="role" id="role">
+            <option value="user">Standard User</option>
+            <option value="admin">Administrator</option>
+        </select>
+
+        <label for="adminNotes">Notes</label>
+        <textarea name="adminNotes" id="adminNotes" rows="3">{{adminNotes}}</textarea>
+        <p class="field-hint">
+            Anything about this account the rest of us should know. Administrators only.
+        </p>
+
+        <button type="submit">Create Account</button>
+    </fieldset>
+</form>
+
+<script src="/public/js/accounts.js"></script>

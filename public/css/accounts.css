@@ -1,0 +1,92 @@
+/* the account management screens. base.css already does the table, the fields and the
+buttons, this is what is only on these two pages */
+
+.account-counts {
+  color: #6b7480;
+  margin-top: 0;
+}
+
+caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 0.4rem;
+  color: #6b7480;
+}
+
+/* notes can be long and the actions column has three buttons in it, so give them room
+and keep the rest of the row narrow */
+
+.notes-cell {
+  max-width: 18rem;
+  font-size: 0.9rem;
+  color: #4a525c;
+}
+
+.actions-cell {
+  white-space: nowrap;
+}
+
+.actions-cell form {
+  display: inline-block;
+  margin-right: 0.3rem;
+}
+
+.actions-cell button {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+button.danger {
+  border-color: #a8322d;
+  background: #ffffff;
+  color: #a8322d;
+}
+
+button.danger:hover {
+  background: #a8322d;
+  color: #ffffff;
+}
+
+.self-note {
+  color: #6b7480;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* the single account page */
+
+#create-account-form,
+#edit-account-form {
+  max-width: 520px;
+}
+
+.account-summary {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.25rem 1rem;
+  background: #ffffff;
+  border: 1px solid #d8dde3;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  max-width: 520px;
+}
+
+.account-summary dt {
+  font-weight: bold;
+  color: #1f3a5f;
+}
+
+.account-summary dd {
+  margin: 0;
+}
+
+.field-hint {
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+  color: #6b7480;
+  font-size: 0.85rem;
+}
+
+textarea {
+  max-width: 520px;
+}
