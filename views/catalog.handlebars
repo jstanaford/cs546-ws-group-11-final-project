@@ -1,0 +1,93 @@
+<h1>Equipment Catalog</h1>
+<h2>Check through the list of all the equipment available for checkout!</h2>
+
+<form name="catalogForm" action="/catalog" method="GET">
+    <label for="search">Search:</label>
+    <input type="text" name="search" placeholder="Place equipment name" id="search">
+    <button type="submit">Search</button>
+    <div class="filter">
+        <div class="filterAvailability">
+            <p>Filter Availability:</p>
+            <div class="options">
+                <label for="available">
+                    <input type="checkbox" name="filterAvailable" value="available" id="available">
+                    Available
+                </label>
+                <label for="onOffer">
+                    <input type="checkbox" name="filterAvailable" value="onOffer" id="onOffer">
+                    On Offer
+                </label>
+                <label for="reserved">
+                    <input type="checkbox" name="filterAvailable" value="reserved" id="reserved">
+                    Reserved
+                </label>
+                <label for="checkedOut">
+                    <input type="checkbox" name="filterAvailable" value="checkedOut" id="checkedOut">
+                    Checked Out
+                </label>
+                <label for="outOfService">
+                    <input type="checkbox" name="filterAvailable" value="outOfService" id="outOfService">
+                    Out of Service
+                </label>
+                <label for="retired">
+                    <input type="checkbox" name="filterAvailable" value="retired" id="retired">
+                    Retired
+                </label>
+            </div>
+        </div>
+        <div class="filterLocation">
+            <p>Filter Location:</p>
+            <div class="options">
+                {{#each locations}}
+                    <label>
+                        <input type="checkbox" name="filterLocation" value="{{this._id}}">
+                        {{this.name}}
+                    </label>
+                {{/each}}
+            </div>
+        </div>
+        <div class="filterCondition">
+            <p>Filter Condition:</p>
+            <div class="options">
+                <label for="new">
+                    <input type="checkbox" name="filterCondition" value="new" id="new">
+                    New
+                </label>
+                <label for="good">
+                    <input type="checkbox" name="filterCondition" value="good" id="good">
+                    Good
+                </label>
+                <label for="fair">
+                    <input type="checkbox" name="filterCondition" value="fair" id="fair">
+                    Fair
+                </label>
+                <label for="poor">
+                    <input type="checkbox" name="filterCondition" value="poor" id="poor">
+                    Poor
+                </label>
+                <label for="damaged">
+                    <input type="checkbox" name="filterCondition" value="damaged" id="damaged">
+                    Damaged
+                </label>
+            </div>
+        </div>
+        <button type="submit">Apply Filters</button>
+    </div>
+</form>
+<a href="/catalog">Clear Filters</a>
+<div class="equ">
+    {{#each equipment}}
+        <div class="equipment-card">
+            <h3>{{this.name}}</h3>
+            <!--CHANGE-->
+            <!--Make each equipment clickable-->
+            <img src="" alt="{{this.iconType}}">
+            <p>Category: {{this.categoryName}}</p>
+            <p>Availability: {{this.status}}</p>
+            <p>Location: {{this.locationName}}</p>
+            <p>Condition: {{this.condition}}</p>
+        </div>
+    {{else}}
+        <p>No equipment found.</p>
+{{/each}}
+</div>
