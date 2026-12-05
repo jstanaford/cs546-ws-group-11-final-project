@@ -1,0 +1,71 @@
+/* the notification center. base.css already does the table and the buttons, this is the
+unread treatment and the bits only this page has */
+
+.notification-counts {
+  color: #6b7480;
+  margin-top: 0;
+}
+
+#unread-count {
+  font-weight: bold;
+  color: #1f2933;
+}
+
+caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 0.4rem;
+  color: #6b7480;
+}
+
+/* unread rows get a left edge and heavier text. the state is also written out in the first
+column, so the styling is not the only thing carrying it */
+
+.notification-row.is-unread {
+  background-color: #f4f8fd;
+  font-weight: 600;
+}
+
+.notification-row.is-unread td:first-child {
+  border-left: 3px solid #2f6fb5;
+}
+
+.notification-row.is-read {
+  color: #6b7480;
+}
+
+.notification-state {
+  width: 5rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* the toggle sits in a table cell, so it should not stretch the row */
+
+.read-toggle-form {
+  margin: 0;
+}
+
+.read-toggle-form button {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.6rem;
+  white-space: nowrap;
+}
+
+.read-toggle-form button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.notification-error[hidden] {
+  display: none;
+}
+
+.empty {
+  color: #6b7480;
+  background-color: #f7f8fa;
+  border: 1px solid #e1e5ea;
+  padding: 1rem;
+  max-width: 34rem;
+}
