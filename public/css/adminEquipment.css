@@ -1,0 +1,59 @@
+
+/* admin equipment, category, location and lookup pages. base.css does the tables, fields and
+buttons, this is only what is on these pages */
+
+#filter-form {
+  margin-bottom: 1rem;
+}
+
+#filter-form select,
+#filter-form input {
+  max-width: 260px;
+}
+
+dl {
+  margin: 0;
+}
+
+dt {
+  font-weight: bold;
+  color: #1f3a5f;
+}
+
+dd {
+  margin: 0 0 0.75rem 0;
+  white-space: pre-wrap;
+}
+
+.inline-form {
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+.inline-form button {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+
+#equipment-form,
+#category-form,
+#location-form,
+#out-of-service-form,
+#return-to-service-form,
+#retire-form,
+#reactivate-form,
+#lookup-form {
+  max-width: 670px;
+}
+
+.field-hint {
+  margin-top: -0.75rem;
+  margin-bottom: 1rem;
+  color: #6b7480;
+  font-size: 0.85rem;
+}
+
+#client-error {
+  max-width: 1000px;
+}

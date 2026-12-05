@@ -1,0 +1,89 @@
+{{!-- core 6, the admin equipment list. part b --}}
+<h1>Equipment</h1>
+ 
+<p>
+    <a href="/admin/equipment/new">Add Equipment</a>
+    <a href="/admin/equipment/categories">Categories</a>
+    <a href="/admin/equipment/locations">Locations</a>
+</p>
+ 
+{{#if error}}
+    <p class="error">{{error}}</p>
+{{/if}}
+ 
+{{!-- filters are a get form so the filtered list can be bookmarked --}}
+<form id="filter-form" method="GET" action="/admin/equipment">
+    <fieldset>
+        <legend>Filter</legend>
+ 
+        <label for="search">Name</label>
+        <input type="text" name="search" id="search" value="{{filters.search}}">
+ 
+        <label for="status">Status</label>
+        <select name="status" id="status">
+            <option value="">Any</option>
+            {{#each statusOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <label for="condition">Condition</label>
+        <select name="condition" id="condition">
+            <option value="">Any</option>
+            {{#each conditionOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <label for="categoryId">Category</label>
+        <select name="categoryId" id="categoryId">
+            <option value="">Any</option>
+            {{#each categoryOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <label for="locationId">Location</label>
+        <select name="locationId" id="locationId">
+            <option value="">Any</option>
+            {{#each locationOptions}}
+                <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+        </select>
+ 
+        <button type="submit">Filter</button>
+        <a href="/admin/equipment">Clear</a>
+    </fieldset>
+</form>
+ 
+{{#if items.length}}
+    <table>
+        <thead>
+            <tr>
+                <th>Asset Tag</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Condition</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each items}}
+                <tr>
+                    <td>{{assetTag}}</td>
+                    <td>{{name}}</td>
+                    <td>{{categoryName}}</td>
+                    <td>{{locationName}}</td>
+                    <td>{{status}}</td>
+                    <td>{{condition}}</td>
+                    <td><a href="/admin/equipment/{{_id}}">View</a></td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+{{else}}
+    <p>No equipment matches.</p>
+{{/if}}
+ 
