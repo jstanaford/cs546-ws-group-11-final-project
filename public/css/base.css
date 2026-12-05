@@ -2,7 +2,11 @@
 button. build your own sheet on top of this instead of changing things in here*/
 
 * {
-box-sizing: border-box;
+  box-sizing: border-box;
+}
+main {
+  max-width: 75%;
+  margin: auto;
 }
 
 html,
@@ -12,19 +16,19 @@ body {
   font-size: 14pt;
 }
 body{
-  background: black;
+  background: #ffffff;
   color:rgb(21, 126, 170);
-  font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
   line-height:1;
 }
 header {
   background: rgb(21, 126, 170);
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1.5px solid #afafaf;
+  padding: 1rem 2rem;
+  border-bottom: 1.5px solid #bbb7b7;
 }
 .brand {
   color: #ffffff;
-  font-size: 1.15rem;
+  font-size: 1.5rem;
   font-weight: bold;
   text-decoration: none;
 }
@@ -56,7 +60,7 @@ nav {
 
 .nav-user {
   color: #9fb3cc;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 main {
@@ -64,18 +68,17 @@ main {
   margin: auto;
 }
 
-
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-  color: rgb(21, 126, 170);
   margin-bottom: 20px;
 }
 
 h1 {
+  color: rgb(21, 126, 170);
   font-size: 2rem;
 }
 
@@ -104,20 +107,16 @@ p {
   line-height: 2;
 }
 
-label {
-  font-weight: bold;
-}
 
 .error-list li {
   color: #ff0000;
 }
 a {
-  color: rgb(21, 126, 170);
+  color:rgb(21, 126, 170);;
 }
 fieldset {
-  background: #0d1420;
+  background: white;
   border: 1px solid rgb(21, 126, 170);
-  border-radius: 8px;
   padding: 1.5rem;
 }
 
@@ -134,8 +133,7 @@ textarea {
   width: 100%;
   padding: 0.75rem;
   margin-bottom: 1.25rem;
-  background: #131c27;
-  color: white;
+  background: #ffff;
   border: 1px solid #40566e;
   border-radius: 5px;
 }
@@ -201,8 +199,6 @@ button.secondary:hover {
   background: #eceff3;
 }
 .error{
-  border-left: 4px solid #a8322d;
-  background: #fbeceb;
   color: #7d2520;
   padding: 0.65rem 0.85rem;
   margin-bottom: 1rem;
