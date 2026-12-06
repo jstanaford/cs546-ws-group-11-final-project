@@ -1,5 +1,5 @@
 import {ObjectId} from 'mongodb';
-import {equipment, loans, notifications, requests, users} from '../config/mongoCollections.js';
+import {equipment, loans, requests} from '../config/mongoCollections.js';
 import {checkEnum, checkId, checkString, ENUMS, sanitize} from '../helpers/validation.js';
 import {
   checkBorrowingPolicy,
@@ -12,6 +12,7 @@ import {
   runLoanOperation,
   undoWaitlistOffer
 } from './loans.js';
+import {createApprovalNotifications} from './notifications.js';
 
 export const getRequestQueue = async () => {
   const collection = await requests();
@@ -72,25 +73,6 @@ const approveRenewal = async (request, item, category, adminId, now) => {
   );
 };
 
-const notifyApproval = async (requestId, item, now) => {
-  const accounts = await users();
-  const admins = await accounts
-    .find({role: 'admin', isActive: true}, {projection: {_id: 1}})
-    .toArray();
-  if (!admins.length) return;
-  const inbox = await notifications();
-  await inbox.insertMany(
-    admins.map(({_id}) => ({
-      adminId: _id,
-      type: 'requestApproved',
-      message: `Request for ${item.assetTag} was approved.`,
-      requestId,
-      isRead: false,
-      createdAt: now
-    }))
-  );
-};
-
 export const approveRequest = (requestId, adminId) => {
   adminId = checkId(adminId, 'administrator');
   return withRequest(requestId, 'pending', async (request, changeRequest) => {
@@ -132,7 +114,7 @@ export const approveRequest = (requestId, adminId) => {
     }
 
     try {
-      await notifyApproval(request._id, item, now);
+      await createApprovalNotifications(request._id, item.assetTag, now);
     } catch (error) {
       console.error('Could not send the approval notification:', error);
     }
