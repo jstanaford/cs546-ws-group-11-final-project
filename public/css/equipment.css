@@ -26,4 +26,9 @@ a{
     display: block;
     width: fit-content;
     margin: 20px auto;
+    padding: 10px 20px;
+    background-color: rgb(21, 126, 170);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
 }
