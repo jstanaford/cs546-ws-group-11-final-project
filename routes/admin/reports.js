@@ -62,7 +62,6 @@ router
       let overdueByUser = [];
       for (const loan of overdueLoans) {
         let found = false;
-
         for (const user of overdueByUser) {
           if (user.id === loan.userId.toString()) {
             user.count++;
@@ -70,7 +69,6 @@ router
             break;
           }
         }
-
         if (!found) {
           overdueByUser.push({
             id: loan.userId.toString(),
