@@ -3,55 +3,100 @@ const router = Router();
 
 // extra 3, reports and statistics. part c
 // add your routes above the export. already mounted at /admin/reports in routes/index.js
-
+import {getAllEquipment} from '../../data/equipment.js';
+import {loans} from '../../config/mongoCollections.js';
+import {getOverdueLoans} from '../../data/loans.js';
+import {getEquipmentRequestStats} from '../../data/reports.js';
 router
   .route('/')
   .get(async (req, res) => {
     try {
+      const allEquipment = await getAllEquipment();
+      const loanCollection = await loans();
+      const allLoans = await loanCollection.find({}).toArray();
+      const returnLoan = await loanCollection.find({status: 'returned'}).toArray();
+      let outCount=allEquipment.filter(equipment => equipment.status === 'checkedOut').length;
+      let availableCount=allEquipment.filter(equipment => equipment.status === 'available').length;
+      let retiredCount=allEquipment.filter(equipment => equipment.status === 'retired').length;
+      let averageLoanDuration=0;
+      let averageRenewals=0;
+      if(returnLoan.length === 0) {
+        averageLoanDuration = 0;
+      }
+      else{
+        let totalLoanDuration = 0;
+        for (let loan of returnLoan) {
+          totalLoanDuration += loan.returnedAt - loan.issuedAt;
+        }
+        averageLoanDuration = totalLoanDuration / returnLoan.length / (24 * 60 * 60 * 1000);
+      }
+      if(allLoans.length === 0) {
+        averageRenewals = 0;
+      }
+      else{
+        let totalRenewals = 0;
+        for (const loan of allLoans) {
+          totalRenewals += loan.renewals.length;
+        }
+        averageRenewals = totalRenewals / allLoans.length;
+      }
+      let overdueLoans = await getOverdueLoans();
+      let overdueByEquipment = [];
+      for (const loan of overdueLoans) {
+        let found = false;
+        for (const item of overdueByEquipment) {
+          if (item.id === loan.equipmentId.toString()) {
+            item.count++;
+            found = true;
+            break;
+          }
+        }
+        if (!found) {
+          overdueByEquipment.push({
+            id: loan.equipmentId.toString(),
+            name: loan.item.name,
+            count: 1
+          });
+        }
+      }
+      let overdueByUser = [];
+      for (const loan of overdueLoans) {
+        let found = false;
 
-        //CHANGE
-        const mostRequested = {
-  name: 'MacBook Pro 14',
-  count: 12
-};
+        for (const user of overdueByUser) {
+          if (user.id === loan.userId.toString()) {
+            user.count++;
+            found = true;
+            break;
+          }
+        }
 
-const leastRequested = {
-  name: 'Epson PowerLite',
-  count: 2
-};
-
-const averageLoanDuration = 10.5;
-const averageRenewals = 1.4;
-
-const overdueByEquipment = [
-  {
-    name: 'ThinkPad X1 Carbon',
-    count: 3
-  },
-  {
-    name: 'Dell XPS 15',
-    count: 1
-  }
-];
-
-const overdueByUser = [
-  {
-    username: 'student1',
-    count: 2
-  },
-  {
-    username: 'student2',
-    count: 1
-  },
-  {
-    username: 'student3',
-    count: 1
-  }
-];
-
-const outCount = 5;
-const availableCount = 8;
-const retiredCount = 2;
+        if (!found) {
+          overdueByUser.push({
+            id: loan.userId.toString(),
+            username: `${loan.borrower.firstName} ${loan.borrower.lastName}`,
+            count: 1
+          });
+        }
+      }
+      let requestStats = await getEquipmentRequestStats();
+      let mostRequested = requestStats.find(item => item.count > 0);
+      let leastRequested;
+      if (requestStats.length > 0) {
+        leastRequested = requestStats[requestStats.length - 1];
+      }
+      else {
+        leastRequested = {
+          name: 'No equipment available',
+          count: 0
+        };
+      }
+      if (mostRequested === undefined) {
+        mostRequested = {
+          name: 'No requests yet',
+          count: 0
+        };
+      }
       res.render('adminReports', {
         title: 'Administrator Reports',
         stylesheet: 'adminReports.css',
@@ -66,8 +111,12 @@ const retiredCount = 2;
         retiredCount: retiredCount
       });
     } catch (e) {
-      res.status(500).json({error: e});
-      console.error(e);
+      res.status(500).render('error', {
+        title: 'Error',
+        stylesheet: 'error.css',
+        code: 500,
+        message: 'Unable to load administrator reports.'
+      });
     }
   });
 export default router;
