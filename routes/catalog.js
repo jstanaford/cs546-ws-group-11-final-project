@@ -1,71 +1,63 @@
+
 import {Router} from 'express';
 const router = Router();
 
+import {getAllEquipment} from '../data/equipment.js';
+import {getAllCategories} from '../data/categories.js';
+import {getAllLocations} from '../data/locations.js';
+
 // core 2, browsing and filtering the catalog. part c
 // add your routes above the export. already mounted at /catalog in routes/index.js
-//CHANGE
-const locations = [
-    {
-        _id: 'location1',
-        name: 'Library'
-    },
-    {
-        _id: 'location2',
-        name: 'Computer Lab'
-    },
-    {
-        _id: 'location3',
-        name: 'Technology Center'
-    }
-];
 
-const equipment = [
-    {
-        name: 'MacBook Pro',
-        iconType: 'laptop',
-        categoryName: 'Laptops',
-        status: 'available',
-        locationName: 'Library',
-        condition: 'good'
-    },
-    {
-        name: 'Dell Monitor',
-        iconType: 'monitor',
-        categoryName: 'Monitors',
-        status: 'checkedOut',
-        locationName: 'Computer Lab',
-        condition: 'new'
-    },
-    {
-        name: 'Epson Projector',
-        iconType: 'projector',
-        categoryName: 'Projectors',
-        status: 'reserved',
-        locationName: 'Technology Center',
-        condition: 'fair'
-    },
-    {
-        name: 'HP Laptop',
-        iconType: 'laptop',
-        categoryName: 'Laptops',
-        status: 'outOfService',
-        locationName: 'Library',
-        condition: 'damaged'
-    }
-];
 router
   .route('/')
   .get(async (req, res) => {
     try {
+      const locations = await getAllLocations();
+
+      const equipment = await getAllEquipment({
+        search: req.query.search,
+        status: req.query.filterAvailable,
+        condition: req.query.filterCondition,
+        locationId: req.query.filterLocation
+      });
+
+      const categories = await getAllCategories();
+
+      equipment.forEach(item => {
+        const location = locations.find(location => location._id.toString() === item.locationId.toString());
+
+        if (location) {
+          item.locationName = location.name;
+        } else {
+          item.locationName = 'Unknown';
+        }
+      });
+
+      equipment.forEach(item => {
+        const category = categories.find(category => category._id.toString() === item.categoryId.toString());
+
+        if (category) {
+          item.categoryName = category.name;
+        } else {
+          item.categoryName = 'Unknown';
+        }
+      });
+
       res.render('catalog', {
         title: 'Equipment Catalog',
         stylesheet: 'catalog.css',
         locations: locations,
-        equipment: equipment
+        equipment: equipment,
+        categories: categories
       });
     } catch (e) {
-      res.status(500).json({error: e});
-      console.error(e);
+      res.status(500).render('error', {
+        title: 'Error',
+        stylesheet: 'error.css',
+        code: 500,
+        message: 'Unable to load the equipment catalog.'
+      });
     }
   });
 
