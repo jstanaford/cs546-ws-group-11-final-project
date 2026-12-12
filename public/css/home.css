@@ -6,14 +6,13 @@
     border: 1px solid rgb(21, 126, 170);
     padding: 1.5rem;
 }
-.account,
+.accountInfo,
 .availabilityDiv,
 .popularity-container {
     display: flex;
     flex-wrap: wrap;
     gap: 2rem;
 }
-
 .account,
 .availability-card,
 .popularity-card {
@@ -31,8 +30,10 @@
 main {
     padding-bottom: 3rem;
 }
-img {
+.availability-card img {
     width: 100%;
-    height: auto;
+    max-width: 200px;
+    height: 140px;
+    object-fit: contain;
     border-radius: 5px;
 }

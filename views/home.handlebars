@@ -18,6 +18,25 @@
     </div>
 </section>
 <section>
+    <h3>Equipment Availability</h3>
+    <div class="availabilityDiv">
+        {{#each availabilityByCategory}}
+            <div class="availability-card">
+                <div class="availability-info">
+                    <h4>{{this.name}}</h4>
+                    <p>{{this.count}} available</p>
+                </div>
+            </div>
+        {{else}}
+            <p>No equipment categories available</p>
+        {{/each}}
+    </div>
+</section>
+<section>
+    <h3>Total Recorded Checkouts</h3>
+    <p>{{totalCheckouts}}</p>
+</section>
+<section>
     <h3>Available Items</h3>
 
     <div class="availabilityDiv">
@@ -42,7 +61,7 @@
         {{#each popularItems}}
             <div class="popularity-card">
                 <div class="popularity-info">
-                    <h4>{{this.name}}</h4>
+                    <h4><a href="/equipment/{{this._id}}">{{this.name}}</a></h4>
                     <p>Total Requests: {{this.count}}</p>
                 </div>
             </div>
