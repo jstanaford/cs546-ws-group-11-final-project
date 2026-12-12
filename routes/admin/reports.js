@@ -22,11 +22,36 @@ router
       const loanCollection = await loans();
       const allLoans = await loanCollection.find({}).toArray();
       const returnLoan = await loanCollection.find({status: 'returned'}).toArray();
-      let outCount=allEquipment.filter(equipment => equipment.status === 'checkedOut').length;
-      let availableCount=allEquipment.filter(equipment => equipment.status === 'available').length;
-      let retiredCount=allEquipment.filter(equipment => equipment.status === 'retired').length;
-      let outOfServiceCount=allEquipment.filter(equipment => equipment.status === 'outOfService').length;
-      let onOfferCount=allEquipment.filter(equipment => equipment.status === 'onOffer').length;
+      let outCount=0;
+      for(let item of allEquipment){
+        if(item.status === 'checkedOut'){
+          outCount++;
+        }
+      }
+      let availableCount=0;
+      for(let item of allEquipment){
+        if(item.status === 'available'){
+          availableCount++;
+        }
+      }
+      let retiredCount=0;
+      for(let retired of allEquipment){
+        if(retired.status === 'retired'){
+          retiredCount++;
+        }
+      }
+      let outOfServiceCount=0;
+      for(let outOfService of allEquipment){
+        if(outOfService.status === 'outOfService'){
+          outOfServiceCount++;
+        }
+      }
+      let onOfferCount=0;
+      for(let onOffer of allEquipment){
+        if(onOffer.status === 'onOffer'){
+          onOfferCount++;
+        }
+      }
       let averageLoanDuration=0;
       let averageRenewals=0;
       if(returnLoan.length === 0) {
