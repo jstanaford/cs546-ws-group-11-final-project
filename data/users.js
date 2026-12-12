@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import {users} from '../config/mongoCollections.js';
+import {users, loans} from '../config/mongoCollections.js';
 import * as helpers from '../helpers/validation.js';
 
 const saltRounds = 10;
@@ -137,9 +137,10 @@ export const getUserById = async (id) => {
   return stripHash(foundUser);
 };
 
+// sorted by last name so the admin list is scannable once there are more than a few accounts
 export const getAllUsers = async () => {
   const userCollection = await users();
-  let usersCursor = userCollection.find({});
+  let usersCursor = userCollection.find({}).sort({lastName: 1, firstName: 1});
   let allUsers = await usersCursor.toArray();
 
   let userListPlaceholder = [];
@@ -149,4 +150,150 @@ export const getAllUsers = async () => {
   });
 
   return userListPlaceholder;
+};
+
+// core 10.b and 10.c. the name, the email and the admin notes. role is its own function
+// below and the password is not something an admin gets to read or set for someone else
+export const updateUser = async (id, firstName, lastName, email, adminNotes) => {
+  let userId = helpers.checkId(id, 'id');
+  firstName = helpers.checkString(firstName, 'firstName');
+  lastName = helpers.checkString(lastName, 'lastName');
+  email = helpers.checkEmail(email);
+  adminNotes = helpers.checkOptionalString(adminNotes, 'adminNotes');
+
+  const userCollection = await users();
+
+  let updatedInfo = undefined;
+  try {
+    updatedInfo = await userCollection.findOneAndUpdate(
+      {_id: userId},
+      {
+        $set: {
+          firstName: firstName,
+          lastName: lastName,
+          email: email,
+          adminNotes: adminNotes
+        }
+      },
+      {returnDocument: 'after'}
+    );
+  } catch (e) {
+    // same unique index as sign up. somebody already has that address
+    if (e.code === 11000) {
+      throw 'Error: another account already uses that email';
+    }
+    throw 'Error: could not update the account';
+  }
+
+  if (updatedInfo === null) {
+    throw 'Error: no account with that id';
+  }
+
+  return stripHash(updatedInfo);
+};
+
+// core 10.d. the only two values are user and admin, which checkEnum is holding us to.
+// the caller has to pass who is doing this so we can stop an admin demoting themselves
+export const setUserRole = async (id, role, actingUserId) => {
+  let userId = helpers.checkId(id, 'id');
+  role = helpers.checkEnum(role, 'role', helpers.ENUMS.role);
+  let actingId = helpers.checkId(actingUserId, 'actingUserId');
+
+  // core 10.d.ii. an admin cannot take their own admin role away. without this one of us
+  // locks themselves out mid demo and there is no way back in except the seed
+  if (userId.equals(actingId) && role !== 'admin') {
+    throw 'Error: you cannot remove your own administrator role';
+  }
+
+  const userCollection = await users();
+  let updatedInfo = await userCollection.findOneAndUpdate(
+    {_id: userId},
+    {$set: {role: role}},
+    {returnDocument: 'after'}
+  );
+
+  if (updatedInfo === null) {
+    throw 'Error: no account with that id';
+  }
+
+  return stripHash(updatedInfo);
+};
+
+// core 10.b, the delete. our database proposal says an account with loan history gets
+// deactivated instead of removed so the history survives, and an account with none gets
+// deleted outright. so this is two different outcomes behind one button, and it tells the
+// caller which one happened so the page can say the right thing
+//
+// reading the loans collection here rather than calling a loans data function, because that
+// file belongs to another part and is not written yet. one countDocuments is a small enough
+// reach into someone else's collection
+export const removeUser = async (id, actingUserId) => {
+  let userId = helpers.checkId(id, 'id');
+  let actingId = helpers.checkId(actingUserId, 'actingUserId');
+
+  if (userId.equals(actingId)) {
+    throw 'Error: you cannot delete your own account';
+  }
+
+  const userCollection = await users();
+  let foundUser = await userCollection.findOne({_id: userId});
+  if (foundUser === null) {
+    throw 'Error: no account with that id';
+  }
+
+  const loanCollection = await loans();
+  let loanCount = await loanCollection.countDocuments({userId: userId});
+
+  if (loanCount > 0) {
+    let updatedInfo = await userCollection.findOneAndUpdate(
+      {_id: userId},
+      {$set: {isActive: false}},
+      {returnDocument: 'after'}
+    );
+
+    return {
+      outcome: 'deactivated',
+      loanCount: loanCount,
+      user: stripHash(updatedInfo)
+    };
+  }
+
+  let deleteInfo = await userCollection.deleteOne({_id: userId});
+  if (deleteInfo.deletedCount !== 1) {
+    throw 'Error: could not delete the account';
+  }
+
+  return {
+    outcome: 'deleted',
+    loanCount: 0,
+    user: stripHash(foundUser)
+  };
+};
+
+// turning an account off and back on again. a deactivated account cannot sign in, which
+// loginUser already checks
+export const setUserActive = async (id, isActive, actingUserId) => {
+  let userId = helpers.checkId(id, 'id');
+  if (typeof isActive !== 'boolean') {
+    throw 'Error: isActive must be true or false';
+  }
+  let actingId = helpers.checkId(actingUserId, 'actingUserId');
+
+  // same idea as the role rule. deactivating yourself is the other way to lock yourself out
+  if (userId.equals(actingId) && isActive === false) {
+    throw 'Error: you cannot deactivate your own account';
+  }
+
+  const userCollection = await users();
+  let updatedInfo = await userCollection.findOneAndUpdate(
+    {_id: userId},
+    {$set: {isActive: isActive}},
+    {returnDocument: 'after'}
+  );
+
+  if (updatedInfo === null) {
+    throw 'Error: no account with that id';
+  }
+
+  return stripHash(updatedInfo);
 };
