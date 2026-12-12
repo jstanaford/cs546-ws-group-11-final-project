@@ -63,11 +63,6 @@ nav {
   font-size: 1rem;
 }
 
-main {
-  max-width: 75%;
-  margin: auto;
-}
-
 h1,
 h2,
 h3,
@@ -112,7 +107,7 @@ p {
   color: #ff0000;
 }
 a {
-  color:rgb(21, 126, 170);;
+  color:rgb(21, 126, 170);
 }
 fieldset {
   background: white;
@@ -216,4 +211,9 @@ button.secondary:hover {
   color: #255437;
   padding: 0.65rem 0.85rem;
   margin-bottom: 1rem;
+}
+input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  margin-bottom: 0;
 }
