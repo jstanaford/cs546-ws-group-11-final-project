@@ -7,15 +7,11 @@
     <p>Most Requested Count: {{mostRequested.count}}</p>
     <p>Least Requested: {{leastRequested.name}}</p>
     <p>Least Requested Count: {{leastRequested.count}}</p>
-
     <h3>Average Loan Duration</h3>
     <p>{{averageLoanDuration}} days</p>
-
     <h3>Average Number of Renewals</h3>
     <p>{{averageRenewals}} renewals per loan</p>
-
     <h3>Overdue Counts</h3>
-
     <h4>Overdue by Equipment</h4>
     {{#if overdueByEquipment.length}}
     {{#each overdueByEquipment}}
@@ -38,4 +34,57 @@
     <p>Out: {{outCount}}</p>
     <p>Available: {{availableCount}}</p>
     <p>Retired: {{retiredCount}}</p>
+
+    <h3>Total Equipment by Category</h3>
+    {{#if equipmentByCategory.length}}
+        {{#each equipmentByCategory}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment categories found.</p>
+    {{/if}}
+
+    <h3>Equipment by Condition</h3>
+    {{#if equipmentByCondition.length}}
+        {{#each equipmentByCondition}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment condition information found.</p>
+    {{/if}}
+
+    <h3>Equipment by Location</h3>
+    {{#if equipmentByLocation.length}}
+        {{#each equipmentByLocation}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment locations found.</p>
+    {{/if}}
+
+    <h3>Equipment by Manufacturer</h3>
+     {{#if equipmentByManufacturer.length}}
+        {{#each equipmentByManufacturer}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment manufacturers found.</p>
+    {{/if}}
+
+    <h3>Bad Equipment (May need attention)</h3>
+    {{#if badEquipment.length}}
+        {{#each badEquipment}}
+            <p>{{this.name}}: {{this.condition}}</p>
+        {{/each}}
+    {{else}}
+        <p>No bad equipment found.</p>
+    {{/if}}
+    <h3>Available Equipment by Category</h3>
+    {{#if availableEquipmentByCategory.length}}
+        {{#each availableEquipmentByCategory}}
+            <p>{{this.name}}: {{this.count}} available</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment categories found.</p>
+    {{/if}}
 </div>

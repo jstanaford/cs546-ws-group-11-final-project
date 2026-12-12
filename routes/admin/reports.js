@@ -6,12 +6,18 @@ const router = Router();
 import {getAllEquipment} from '../../data/equipment.js';
 import {loans} from '../../config/mongoCollections.js';
 import {getOverdueLoans} from '../../data/loans.js';
-import {getEquipmentRequestStats} from '../../data/reports.js';
+import {getEquipmentRequestStats, getEquipmentByCategory, getEquipmentByCondition, getEquipmentByLocation, getBadEquipment, getEquipmentByManufacturer, getAvailableEquipmentByCategory} from '../../data/reports.js';
 router
   .route('/')
   .get(async (req, res) => {
     try {
       const allEquipment = await getAllEquipment();
+      const equipmentByCategory = await getEquipmentByCategory();
+      const equipmentByCondition = await getEquipmentByCondition();
+      const equipmentByLocation = await getEquipmentByLocation();
+      const availableEquipmentByCategory = await getAvailableEquipmentByCategory();
+      const badEquipment = await getBadEquipment();
+      const equipmentByManufacturer = await getEquipmentByManufacturer();
       const loanCollection = await loans();
       const allLoans = await loanCollection.find({}).toArray();
       const returnLoan = await loanCollection.find({status: 'returned'}).toArray();
@@ -106,7 +112,13 @@ router
         overdueByUser: overdueByUser,
         outCount: outCount,
         availableCount: availableCount,
-        retiredCount: retiredCount
+        retiredCount: retiredCount,
+        equipmentByCategory: equipmentByCategory,
+        equipmentByCondition: equipmentByCondition,
+        equipmentByLocation: equipmentByLocation,
+        badEquipment: badEquipment,
+        equipmentByManufacturer: equipmentByManufacturer,
+        availableEquipmentByCategory: availableEquipmentByCategory
       });
     } catch (e) {
       res.status(500).render('error', {

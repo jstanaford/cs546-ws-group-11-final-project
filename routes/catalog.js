@@ -19,11 +19,32 @@ router
             condition: req.query.filterCondition,
             locationId: req.query.filterLocation
         });
-        const sortBy = req.query.sortBy || 'default';
+        let sortBy="default";
+        if(req.query.sortBy){
+            sortBy = req.query.sortBy;
+        }
         if (sortBy === 'nameAsc') {
             equipment.sort((a, b) => a.name.localeCompare(b.name));
-        } else if (sortBy === 'nameDesc') {
+        }
+        else if (sortBy === 'nameDesc') {
             equipment.sort((a, b) => b.name.localeCompare(a.name));
+        }
+        else if (sortBy === 'availability') {
+            equipment.sort((a, b) => {
+                if (a.status === 'available' && b.status !== 'available'){
+                    return -1;
+                }
+                if (a.status !== 'available' && b.status === 'available'){
+                    return 1;
+                }
+                return a.name.localeCompare(b.name);
+            });
+        }
+        else if (sortBy === 'conditionAsc') {
+            equipment.sort((a, b) => a.condition.localeCompare(b.condition));
+        }
+        else if (sortBy === 'conditionDesc') {
+            equipment.sort((a, b) => b.condition.localeCompare(a.condition));
         }
         const categories = await getAllCategories();
         equipment.forEach(item => {
@@ -34,6 +55,12 @@ router
             item.locationName = 'Unknown';
             }
         });
+        if (sortBy === 'locationAsc') {
+            equipment.sort((a, b) => a.locationName.localeCompare(b.locationName));
+        }
+        else if (sortBy === 'locationDesc') {
+            equipment.sort((a, b) => b.locationName.localeCompare(a.locationName));
+        }
         equipment.forEach(item => {
             const category = categories.find(category => category._id.toString() === item.categoryId.toString());
             if (category) {
@@ -50,7 +77,12 @@ router
             categories: categories,
             sortDefault: sortBy === 'default',
             sortNameAsc: sortBy === 'nameAsc',
-            sortNameDesc: sortBy === 'nameDesc'
+            sortNameDesc: sortBy === 'nameDesc',
+            sortAvailability: sortBy === 'availability',
+            sortConditionAsc: sortBy === 'conditionAsc',
+            sortConditionDesc: sortBy === 'conditionDesc',
+            sortLocationAsc: sortBy === 'locationAsc',
+            sortLocationDesc: sortBy === 'locationDesc'
         });
         } catch (e) {
         res.status(500).render('error', {
