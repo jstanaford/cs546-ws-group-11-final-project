@@ -2,30 +2,34 @@ import {Router} from 'express';
 const router = Router();
 
 // core 1, the landing page. part c
-/*
-CHANGE*/
-const availableItems = [
-    { name: 'Laptop', quantity: 5 },
-    { name: 'Tablet', quantity: 10 }
-];
+import {getAllEquipment} from '../data/equipment.js';
+import {getEquipmentRequestStats} from '../data/reports.js';
 
-const popularItems = [
-    { name: 'Smartphone', checkouts: 15 },
-    { name: 'Camera', checkouts: 8 }
-];
 router
   .route('/')
   .get(async (req, res) => {
     try {
+      const availableItems = (await getAllEquipment({
+        status: 'available'
+      })).slice(0, 4);
+
+      const popularItems = (await getEquipmentRequestStats())
+        .filter((item) => item.count > 0)
+        .slice(0, 5);
+
       res.render('home', {
-          title: 'Technology Checkout System',
-          stylesheet: 'home.css',
-          availableItems: availableItems,
-          popularItems: popularItems
+        title: 'Technology Checkout System',
+        stylesheet: 'home.css',
+        availableItems: availableItems,
+        popularItems: popularItems
       });
     } catch (e) {
-      res.status(500).json({error: e});
-      console.error(e)
+      res.status(500).render('error', {
+        title: 'Error',
+        stylesheet: 'error.css',
+        code: 500,
+        message: 'Unable to load the home page.'
+      });
     }
   });
 

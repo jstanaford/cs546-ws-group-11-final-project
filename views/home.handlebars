@@ -24,8 +24,9 @@
         {{#each availableItems}}
             <div class="availability-card">
                 <div class="availability-info">
-                    <h4>{{this.name}}</h4>
-                    <p>Quantity Available: {{this.quantity}}</p>
+                    <img src="/public/images/{{this.iconType}}.png" alt="{{this.iconType}}">
+                    <h4><a href="/equipment/{{this._id}}">{{this.name}}</a></h4>
+                    <p>Status: {{this.status}}</p>
                 </div>
             </div>
         {{else}}
@@ -42,7 +43,7 @@
             <div class="popularity-card">
                 <div class="popularity-info">
                     <h4>{{this.name}}</h4>
-                    <p>Total Checkouts: {{this.checkouts}}</p>
+                    <p>Total Requests: {{this.count}}</p>
                 </div>
             </div>
         {{else}}
