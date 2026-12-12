@@ -13,12 +13,16 @@ router
         const equipment = await getEquipmentById(req.params.id);
         const location = await getLocationById(equipment.locationId);
         const category = await getCategoryById(equipment.categoryId);
+        const isAvailable = equipment.status === 'available';
+        const canJoinWaitlist = equipment.status === 'checkedOut';
         res.render('equipment', {
             title: 'Equipment Details',
             stylesheet: 'equipment.css',
             equipment: equipment,
             location: location,
-            category: category
+            category: category,
+            isAvailable: isAvailable,
+            canJoinWaitlist: canJoinWaitlist
         });
     }
     catch (e) {

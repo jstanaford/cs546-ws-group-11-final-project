@@ -16,5 +16,9 @@
     <p>{{@key}}: {{this}}</p>
     {{/each}}
 </div>
-<a href="/requests/{{equipment._id}}" class="checkoutLink">Click here to Checkout!</a>
-
+{{#if isAvailable}}
+    <a href="/requests/{{equipment._id}}" class="checkoutLink">Request Checkout</a>
+{{/if}}
+{{#if canJoinWaitlist}}
+    <a href="/waitlist/{{equipment._id}}" class="checkoutLink">Join Waitlist</a>
+{{/if}}
