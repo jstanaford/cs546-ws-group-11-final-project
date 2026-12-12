@@ -11,6 +11,7 @@ router
   .route('/')
   .get(async (req, res) => {
     try {
+      let hRL = false;
       const allEquipment = await getAllEquipment();
       const equipmentByCategory = await getEquipmentByCategory();
       const equipmentByCondition = await getEquipmentByCondition();
@@ -24,12 +25,15 @@ router
       let outCount=allEquipment.filter(equipment => equipment.status === 'checkedOut').length;
       let availableCount=allEquipment.filter(equipment => equipment.status === 'available').length;
       let retiredCount=allEquipment.filter(equipment => equipment.status === 'retired').length;
+      let outOfServiceCount=allEquipment.filter(equipment => equipment.status === 'outOfService').length;
+      let onOfferCount=allEquipment.filter(equipment => equipment.status === 'onOffer').length;
       let averageLoanDuration=0;
       let averageRenewals=0;
       if(returnLoan.length === 0) {
         averageLoanDuration = 0;
       }
       else{
+        hRL=true;
         let totalLoanDuration = 0;
         for (let loan of returnLoan) {
           totalLoanDuration += loan.returnedAt - loan.issuedAt;
@@ -86,20 +90,17 @@ router
       let requestStats = await getEquipmentRequestStats();
       let mostRequested = requestStats.find(item => item.count > 0);
       let leastRequested;
-      if (requestStats.length > 0) {
-        leastRequested = requestStats[requestStats.length - 1];
-      }
-      else {
-        leastRequested = {
-          name: 'No equipment available',
-          count: 0
-        };
-      }
       if (mostRequested === undefined) {
         mostRequested = {
           name: 'No requests yet',
           count: 0
         };
+        leastRequested = {
+          name: 'No requests yet',
+          count: 0
+        };
+      } else {
+        leastRequested = requestStats[requestStats.length - 1];
       }
       res.render('adminReports', {
         title: 'Administrator Reports',
@@ -113,12 +114,15 @@ router
         outCount: outCount,
         availableCount: availableCount,
         retiredCount: retiredCount,
+        outOfServiceCount: outOfServiceCount,
+        onOfferCount: onOfferCount,
         equipmentByCategory: equipmentByCategory,
         equipmentByCondition: equipmentByCondition,
         equipmentByLocation: equipmentByLocation,
         badEquipment: badEquipment,
         equipmentByManufacturer: equipmentByManufacturer,
-        availableEquipmentByCategory: availableEquipmentByCategory
+        availableEquipmentByCategory: availableEquipmentByCategory,
+        hRL: hRL
       });
     } catch (e) {
       res.status(500).render('error', {
