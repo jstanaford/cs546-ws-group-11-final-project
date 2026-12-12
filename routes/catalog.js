@@ -1,4 +1,3 @@
-
 import {Router} from 'express';
 const router = Router();
 
@@ -13,52 +12,54 @@ router
   .route('/')
   .get(async (req, res) => {
     try {
-      const locations = await getAllLocations();
-
-      const equipment = await getAllEquipment({
-        search: req.query.search,
-        status: req.query.filterAvailable,
-        condition: req.query.filterCondition,
-        locationId: req.query.filterLocation
-      });
-
-      const categories = await getAllCategories();
-
-      equipment.forEach(item => {
-        const location = locations.find(location => location._id.toString() === item.locationId.toString());
-
-        if (location) {
-          item.locationName = location.name;
-        } else {
-          item.locationName = 'Unknown';
+        const locations = await getAllLocations();
+        const equipment = await getAllEquipment({
+            search: req.query.search,
+            status: req.query.filterAvailable,
+            condition: req.query.filterCondition,
+            locationId: req.query.filterLocation
+        });
+        const sortBy = req.query.sortBy || 'default';
+        if (sortBy === 'nameAsc') {
+            equipment.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (sortBy === 'nameDesc') {
+            equipment.sort((a, b) => b.name.localeCompare(a.name));
         }
-      });
-
-      equipment.forEach(item => {
-        const category = categories.find(category => category._id.toString() === item.categoryId.toString());
-
-        if (category) {
-          item.categoryName = category.name;
-        } else {
-          item.categoryName = 'Unknown';
+        const categories = await getAllCategories();
+        equipment.forEach(item => {
+            const location = locations.find(location => location._id.toString() === item.locationId.toString());
+            if (location) {
+            item.locationName = location.name;
+            } else {
+            item.locationName = 'Unknown';
+            }
+        });
+        equipment.forEach(item => {
+            const category = categories.find(category => category._id.toString() === item.categoryId.toString());
+            if (category) {
+            item.categoryName = category.name;
+            } else {
+            item.categoryName = 'Unknown';
+            }
+        });
+        res.render('catalog', {
+            title: 'Equipment Catalog',
+            stylesheet: 'catalog.css',
+            locations: locations,
+            equipment: equipment,
+            categories: categories,
+            sortDefault: sortBy === 'default',
+            sortNameAsc: sortBy === 'nameAsc',
+            sortNameDesc: sortBy === 'nameDesc'
+        });
+        } catch (e) {
+        res.status(500).render('error', {
+            title: 'Error',
+            stylesheet: 'error.css',
+            code: 500,
+            message: 'Unable to load the equipment catalog.'
+        });
         }
-      });
-
-      res.render('catalog', {
-        title: 'Equipment Catalog',
-        stylesheet: 'catalog.css',
-        locations: locations,
-        equipment: equipment,
-        categories: categories
-      });
-    } catch (e) {
-      res.status(500).render('error', {
-        title: 'Error',
-        stylesheet: 'error.css',
-        code: 500,
-        message: 'Unable to load the equipment catalog.'
-      });
-    }
   });
 
 export default router;

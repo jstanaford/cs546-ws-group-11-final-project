@@ -35,6 +35,15 @@
                 </label>
             </div>
         </div>
+        <div class="sort">
+            <label for="sortBy">Sort By:</label>
+            <select name="sortBy" id="sortBy">
+                <option value="default" {{#if sortDefault}}selected{{/if}}>Default</option>
+                <option value="nameAsc" {{#if sortNameAsc}}selected{{/if}}>Name (A-Z)</option>
+                <option value="nameDesc" {{#if sortNameDesc}}selected{{/if}}>Name (Z-A)</option>
+            </select>
+            <button type="submit">Apply Sorting</button>
+        </div>
         <div class="filterLocation">
             <p>Filter Location:</p>
             <div class="options">
@@ -78,10 +87,8 @@
 <div class="equ">
     {{#each equipment}}
         <div class="equipment-card">
-            <h3>{{this.name}}</h3>
-            <!--CHANGE-->
-            <!--Make each equipment clickable-->
-            <img src="" alt="{{this.iconType}}">
+            <h3><a href="/equipment/{{this._id}}">{{this.name}}</a></h3>
+            <img src="/public/images/{{this.iconType}}.png" alt="{{this.iconType}}">
             <p>Category: {{this.categoryName}}</p>
             <p>Availability: {{this.status}}</p>
             <p>Location: {{this.locationName}}</p>
