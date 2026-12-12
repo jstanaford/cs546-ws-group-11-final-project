@@ -3,46 +3,65 @@ const router = Router();
 
 // core 3, the individual equipment page. part c
 // add your routes above the export. already mounted at /equipment in routes/index.js
-//CHANGE
+import {getEquipmentById} from '../data/equipment.js';
+import {getCategoryById} from '../data/categories.js';
+import {getLocationById} from '../data/locations.js';
 router
   .route('/:id')
   .get(async (req, res) => {
     try {
-        const equipment = {
-    _id: req.params.id,
-    name: 'MacBook Pro 14',
-    description: 'Apple laptop for academic and development work.',
-    iconType: 'laptop',
-    model: 'M3 Pro',
-    manufacturer: 'Apple',
-    status: 'available',
-    condition: 'good',
-    specifications: {
-        Processor: 'M3 Pro',
-        Memory: '18GB',
-        Storage: '512GB'
+        const equipment = await getEquipmentById(req.params.id);
+        const location = await getLocationById(equipment.locationId);
+        const category = await getCategoryById(equipment.categoryId);
+        res.render('equipment', {
+            title: 'Equipment Details',
+            stylesheet: 'equipment.css',
+            equipment: equipment,
+            location: location,
+            category: category
+        });
     }
-};
-
-const location = {
-    name: 'Library Service Desk',
-    building: 'Samuel C. Williams Library',
-    room: '1st Floor'
-};
-
-const category = {
-    name: 'Laptop'
-};
-      res.render('equipment', {
-          title: 'Equipment Details',
-          stylesheet: 'equipment.css',
-          equipment: equipment,
-          location: location,
-          category: category
-      });
-    } catch (e) {
-      res.status(500).json({error: e});
-      console.error(e)
+    catch (e) {
+        if (typeof e === 'string' && e.includes('no equipment with that id')) {
+            return res.status(404).render('error', {
+                title: 'Equipment Not Found',
+                code: 404,
+                message: 'The requested equipment could not be found.'
+            });
+        }
+        if (typeof e === 'string' && e.includes('is not a valid id')) {
+            return res.status(400).render('error', {
+                title: 'Invalid Equipment ID',
+                code: 400,
+                message: 'The provided equipment ID is invalid.'
+            });
+        }
+        if (typeof e === 'string' && e.includes('no category with that id')) {
+            return res.status(404).render('error', {
+                title: 'Category Not Found',
+                code: 404,
+                message: 'The category associated with this equipment could not be found.'
+            });
+        }
+        if (typeof e === 'string' && e.includes('no location with that id')) {
+            return res.status(404).render('error', {
+                title: 'Location Not Found',
+                code: 404,
+                message: 'The location associated with this equipment could not be found.'
+            });
+        }
+        if (typeof e === 'string' && (e.includes('id has to be given') || e.includes('cannot be an empty string'))) {
+            return res.status(400).render('error', {
+                title: 'Invalid Equipment ID',
+                code: 400,
+                message: 'An equipment ID must be provided.'
+            });
+        }
+        return res.status(500).render('error', {
+            title: 'Server Error',
+            code: 500,
+            message: 'An unexpected error occurred while retrieving equipment.'
+        });
     }
   });
 

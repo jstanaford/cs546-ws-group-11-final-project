@@ -1,7 +1,6 @@
 <h1>{{equipment.name}}</h1>
 
-<!--Change-->
-<img src="..." alt="{{equipment.iconType}}">
+<img src="/public/images/{{equipment.iconType}}.png" alt="{{equipment.iconType}}">
 <div class="info">
     <p>Description: {{equipment.description}}</p>
     <p>Model: {{equipment.model}}</p>
@@ -11,6 +10,8 @@
     <p>Location: {{location.name}}</p>
     <p>Location Building: {{location.building}}</p>
     <p>Category: {{category.name}}</p>
+    <p>Asset Tag: {{equipment.assetTag}}</p>
+    <p>Location Room: {{location.room}}</p>
     {{#each equipment.specifications}}
     <p>{{@key}}: {{this}}</p>
     {{/each}}
