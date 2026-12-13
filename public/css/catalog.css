@@ -81,5 +81,5 @@ a[href="/catalog"] {
     height: 160px;
     object-fit: contain;
     display: block;
-    margin: 10px auto;
+    margin: 10px 0;
 }

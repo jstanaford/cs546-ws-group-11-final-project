@@ -36,4 +36,10 @@ main {
     height: 140px;
     object-fit: contain;
     border-radius: 5px;
+    display: block;
+    margin-left: 0;
+    margin-right: auto;
+}
+.availability-info {
+    text-align: left;
 }

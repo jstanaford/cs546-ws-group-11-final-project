@@ -11,3 +11,10 @@ h1,h2{
     margin-top: 25px;
     margin-bottom: 10px;
 }
+.summary {
+    text-align:center;
+    margin: 20px 0;
+    max-width: 600px;
+    margin: 20px auto;
+    border: 5px solid rgb(21, 126, 170);
+}

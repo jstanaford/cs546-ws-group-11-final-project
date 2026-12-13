@@ -52,6 +52,12 @@ router
           onOfferCount++;
         }
       }
+      let reservedCount=0;
+      for(let reserved of allEquipment){
+        if(reserved.status === 'reserved'){
+          reservedCount++;
+        }
+      }
       let averageLoanDuration=0;
       let averageRenewals=0;
       if(returnLoan.length === 0) {
@@ -60,10 +66,17 @@ router
       else{
         hRL=true;
         let totalLoanDuration = 0;
+        let validReturnedLoans = 0;
         for (let loan of returnLoan) {
-          totalLoanDuration += loan.returnedAt - loan.issuedAt;
+          if (loan.issuedAt instanceof Date && !isNaN(loan.issuedAt.getTime()) && loan.returnedAt instanceof Date && !isNaN(loan.returnedAt.getTime()) && loan.returnedAt >= loan.issuedAt) {
+            totalLoanDuration += loan.returnedAt - loan.issuedAt;
+            validReturnedLoans++;
+          }
         }
-        averageLoanDuration = totalLoanDuration / returnLoan.length / (24 * 60 * 60 * 1000);
+        if (validReturnedLoans > 0) {
+          hRL = true;
+          averageLoanDuration =totalLoanDuration / validReturnedLoans / (24 * 60 * 60 * 1000);
+        }
       }
       if(allLoans.length === 0) {
         averageRenewals = 0;
@@ -71,11 +84,24 @@ router
       else{
         let totalRenewals = 0;
         for (const loan of allLoans) {
-          totalRenewals += loan.renewals.length;
+          if (loan.renewals) {
+            totalRenewals += loan.renewals.length;
+          }
         }
         averageRenewals = totalRenewals / allLoans.length;
       }
       let overdueLoans = await getOverdueLoans();
+      let activeLoanCount = 0;
+      let returnedLoanCount = 0;
+      let overdueLoanCount = overdueLoans.length;
+      for (const loan of allLoans) {
+        if (loan.status === 'active') {
+          activeLoanCount++;
+        }
+        if (loan.status === 'returned') {
+          returnedLoanCount++;
+        }
+      }
       let overdueByEquipment = [];
       for (const loan of overdueLoans) {
         let found = false;
@@ -125,7 +151,21 @@ router
           count: 0
         };
       } else {
-        leastRequested = requestStats[requestStats.length - 1];
+        let requestedItem=[];
+        for (let item of requestStats) {
+          if (item.count > 0) {
+            requestedItem.push(item);
+          }
+        }
+        leastRequested = requestedItem[requestedItem.length - 1];
+      }
+      let totCount = allEquipment.length;
+      let utilization=0;
+      if(totCount===0){
+        utilization=0;
+      }
+      else{
+        utilization = (outCount / totCount) * 100;
       }
       res.render('adminReports', {
         title: 'Administrator Reports',
@@ -147,7 +187,14 @@ router
         badEquipment: badEquipment,
         equipmentByManufacturer: equipmentByManufacturer,
         availableEquipmentByCategory: availableEquipmentByCategory,
-        hRL: hRL
+        hRL: hRL,
+        reservedCount: reservedCount,
+        activeLoanCount: activeLoanCount,
+        returnedLoanCount: returnedLoanCount,
+        overdueLoanCount: overdueLoanCount,
+        totCount: totCount,
+        utilization: utilization,
+        allLoans: allLoans
       });
     } catch (e) {
       res.status(500).render('error', {
