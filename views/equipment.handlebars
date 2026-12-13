@@ -1,0 +1,24 @@
+<h1>{{equipment.name}}</h1>
+
+<img src="/public/images/{{equipment.iconType}}.png" alt="{{equipment.iconType}}">
+<div class="info">
+    <p>Description: {{equipment.description}}</p>
+    <p>Model: {{equipment.model}}</p>
+    <p>Status: {{equipment.status}}</p>
+    <p>Condition: {{equipment.condition}}</p>
+    <p>Manufacturer: {{equipment.manufacturer}}</p>
+    <p>Location: {{location.name}}</p>
+    <p>Location Building: {{location.building}}</p>
+    <p>Category: {{category.name}}</p>
+    <p>Asset Tag: {{equipment.assetTag}}</p>
+    <p>Location Room: {{location.room}}</p>
+    {{#each equipment.specifications}}
+    <p>{{@key}}: {{this}}</p>
+    {{/each}}
+</div>
+{{#if isAvailable}}
+    <a href="/requests/{{equipment._id}}" class="checkoutLink">Request Checkout</a>
+{{/if}}
+{{#if canJoinWaitlist}}
+    <a href="/waitlist/{{equipment._id}}" class="checkoutLink">Join Waitlist</a>
+{{/if}}

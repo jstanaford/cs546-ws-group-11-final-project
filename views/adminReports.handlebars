@@ -1,0 +1,145 @@
+<h1>Administrator Reports and Statistics</h1>
+<h2>Administrators can use this page to obtain information about the inventory and usage statistics.</h2>
+
+<div class="stat">
+    <div class="summary">
+        <h3>Reports Overview</h3>
+
+        <div class="summary-item">
+            <h4>Total Equipment</h4>
+            <p>{{totCount}}</p>
+        </div>
+
+        <div class="summary-item">
+            <h4>Active Loans</h4>
+            <p>{{activeLoanCount}}</p>
+        </div>
+
+        <div class="summary-item">
+            <h4>Overdue Loans</h4>
+            <p>{{overdueLoanCount}}</p>
+        </div>
+
+        <div class="summary-item">
+            <h4>Inventory Utilization</h4>
+            <p>{{utilization}}%</p>
+        </div>
+    </div>
+    <h3>Most and Least Requested Equipment</h3>
+    {{#if mostRequested.count}}
+        <p>Most Requested: {{mostRequested.name}}</p>
+        <p>Most Requested Count: {{mostRequested.count}}</p>
+        <p>Least Requested: {{leastRequested.name}}</p>
+        <p>Least Requested Count: {{leastRequested.count}}</p>
+    {{else}}
+        <p>No checkout requests have been recorded yet.</p>
+    {{/if}}
+    <h3>Average Loan Duration</h3>
+    {{#if hRL}}
+        <p>{{averageLoanDuration}} days</p>
+    {{else}}
+        <p>No completed loans yet.</p>
+    {{/if}}
+    <h3>Average Number of Renewals</h3>
+    {{#if allLoans.length}}
+        <p>{{averageRenewals}} renewals per loan</p>
+    {{else}}
+        <p>No loan records are available.</p>
+    {{/if}}
+    <h3>Overdue Counts</h3>
+    <h4>Overdue by Equipment</h4>
+    {{#if overdueByEquipment.length}}
+    {{#each overdueByEquipment}}
+        <p>{{this.name}}: {{this.count}}</p>
+    {{/each}}
+    {{else}}
+    <p>No overdue equipment currently.</p>
+    {{/if}}
+
+    <h4>Overdue by User</h4>
+    {{#if overdueByUser.length}}
+    {{#each overdueByUser}}
+        <p>{{this.username}}: {{this.count}}</p>
+    {{/each}}
+    {{else}}
+    <p>No users currently have overdue loans.</p>
+    {{/if}}
+
+    <h3>Inventory Counts</h3>
+    <p>Out: {{outCount}}</p>
+    <p>Available: {{availableCount}}</p>
+    <p>Retired: {{retiredCount}}</p>
+    <p>Out of Service: {{outOfServiceCount}}</p>
+    <p>On Offer: {{onOfferCount}}</p>
+    <p>Reserved: {{reservedCount}}</p>
+
+    <h3>Total Equipment by Category</h3>
+    {{#if equipmentByCategory.length}}
+        {{#each equipmentByCategory}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment categories found.</p>
+    {{/if}}
+
+    <h3>Equipment by Condition</h3>
+    {{#if equipmentByCondition.length}}
+        {{#each equipmentByCondition}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment condition information found.</p>
+    {{/if}}
+
+    <h3>Equipment by Location</h3>
+    {{#if equipmentByLocation.length}}
+        {{#each equipmentByLocation}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment locations found.</p>
+    {{/if}}
+
+    <h3>Equipment by Manufacturer</h3>
+     {{#if equipmentByManufacturer.length}}
+        {{#each equipmentByManufacturer}}
+            <p>{{this.name}}: {{this.count}} equipment</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment manufacturers found.</p>
+    {{/if}}
+
+    <h3>Bad Equipment (May need attention)</h3>
+    {{#if badEquipment.length}}
+        {{#each badEquipment}}
+            <p>{{this.name}}: {{this.condition}}</p>
+        {{/each}}
+    {{else}}
+        <p>No bad equipment found.</p>
+    {{/if}}
+    <h3>Available Equipment by Category</h3>
+    {{#if availableEquipmentByCategory.length}}
+        {{#each availableEquipmentByCategory}}
+            <p>{{this.name}}: {{this.count}} available</p>
+        {{/each}}
+    {{else}}
+        <p>No equipment categories found.</p>
+    {{/if}}
+    <h3>Loan Status Summary</h3>
+    {{#if allLoans.length}}
+        <p>Active Loans (including overdue): {{activeLoanCount}}</p>
+        <p>Returned Loans: {{returnedLoanCount}}</p>
+        <p>Overdue Loans: {{overdueLoanCount}}</p>
+    {{else}}
+        <p>No loan records are currently available.</p>
+    {{/if}}
+
+    <h3>Inventory Utilization</h3>
+    {{#if totCount}}
+        <p>Equipment Checked Out: {{outCount}}</p>
+        <p>Total Equipment: {{totCount}}</p>
+        <p>Utilization Rate: {{utilization}}%</p>
+    {{else}}
+        <p>No inventory records are available to calculate utilization.</p>
+    {{/if}}
+</div>
