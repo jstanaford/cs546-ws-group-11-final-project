@@ -1,4 +1,3 @@
-
 /* admin equipment, category, location and lookup pages. base.css does the tables, fields and
 buttons, this is only what is on these pages */
 
@@ -34,7 +33,6 @@ dd {
   padding: 0.2rem 0.6rem;
   font-size: 0.9rem;
 }
-
 
 #equipment-form,
 #category-form,
