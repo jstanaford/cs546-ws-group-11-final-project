@@ -1,0 +1,110 @@
+<h1>Equipment Dashboard</h1>
+
+{{#if error}}
+    <p class="error">{{error}}</p>
+{{/if}}
+
+<h2>Equipment Currently Held:</h2>
+{{#if currentEquip}}
+    {{#each equipment}}
+        <div class="equipment-card">
+            <h3>{{equipment.name}}</h3>
+
+            {{#if (eq loanType "shortTerm")}}
+                <p>Due Date: {{dueDate}}</p>
+
+                {{#if renewalPending}}
+                    <p>Renewal Status: Pending</p>
+                {{else if renewalAvailable}}
+                    <form action="/requests/{{equipmentId}}/renewal" method="POST">
+                        <input type="hidden" name="loanType" value="{{loanType}}">
+                        <button type="submit">Request Renewal</button>
+                    </form>
+                {{else}}
+                    <p>Renewal unavailable</p>
+                {{/if}}
+            {{else}}
+                <p>Due Date: No due dates for long term loans</p>
+            {{/if}}
+
+            <p>{{equipment.description}}</p>
+            
+            <details>
+                <summary>Specifications</summary>
+                <dl class="specifications">
+                    {{#each equipment.specifications}}
+                        <div class="spec-row">
+                            <dt>{{@key}}</dt>
+                            <dd>{{this}}</dd>
+                        </div>
+                    {{/each}}
+                </dl>
+            </details>
+        </div>
+    {{/each}}
+{{else}}
+    <div class="no-equipment">
+        <p>You don't have any equipment checked out.</p>
+    </div>
+{{/if}}
+
+<h2>Pending Requests:</h2>
+{{#if pendingRequest}}
+    {{#each request}}
+        <div class="request-card">
+            <h3>{{equipment.name}}</h3>
+            <p>Request Type: {{type}}</p>
+            <p>Loan Type: {{loanType}}</p>
+            <p>Status: {{status}}</p>
+            <p>{{equipment.description}}</p>
+            <details>
+                <summary>Specifications</summary>
+                <dl class="specifications">
+                    {{#each equipment.specifications}}
+                        <div class="spec-row">
+                            <dt>{{@key}}</dt>
+                            <dd>{{this}}</dd>
+                        </div>
+                    {{/each}}
+                </dl>
+            </details>
+            <form action="/requests/{{_id}}/cancel" method="POST">
+                <input type="hidden" name="requestId" value="{{_id}}">
+                <button type="submit">Cancel Request</button>
+            </form>
+        </div>
+    {{/each}}
+{{else}}
+    <div class="no-pending-requests">
+        <p>You don't have any pending requests.</p>
+    </div>
+{{/if}}
+
+<h2>Checkout History</h2>
+{{#if checkoutHistory}}
+    {{#each equipment}}
+        <div class="checkout-history-card">
+            <h3>{{equipment.name}}</h3>
+            <p>{{equipment.description}}</p>
+            <details>
+                <summary>Specifications</summary>
+                <dl class="specifications">
+                    {{#each equipment.specifications}}
+                        <div class="spec-row">
+                            <dt>{{@key}}</dt>
+                            <dd>{{this}}</dd>
+                        </div>
+                    {{/each}}
+                </dl>
+            </details>
+            <p>Request Type: {{type}}</p>
+            <p>Request Date: {{requestedAt}}</p>
+            <p>Loan Type: {{loanType}}</p>
+            <p>Returned At: {{returnedAt}}</p>
+        </div>
+    {{/each}}
+{{else}}
+    <div class="no-checkout-history">
+        <p>You haven't checked any equipment out.</p>
+    </div>
+{{/if}}
