@@ -1,0 +1,48 @@
+{{!-- core 6, the category list and the loan limits. part b --}}
+<h1>Categories</h1>
+ 
+<p>
+    <a href="/admin/equipment">Back to equipment</a>
+    <a href="/admin/equipment/categories/new">Add Category</a>
+</p>
+ 
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Loan Days</th>
+            <th>Renewals</th>
+            <th>Max Per User</th>
+            <th>Offer Hours</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each categories}}
+            <tr>
+                <td>{{name}}</td>
+                <td>{{loanPeriodDays}}</td>
+                <td>{{renewalLimit}}</td>
+                <td>{{maxConcurrentPerUser}}</td>
+                <td>{{waitlistOfferHours}}</td>
+                <td>
+                    {{#if isActive}}
+                        Yes
+                    {{else}}
+                        No
+                    {{/if}}
+                </td>
+                <td>
+                    <a href="/admin/equipment/categories/{{_id}}/edit">Edit</a>
+                    {{!-- turns the category on or off, nothing is ever deleted!! --}}
+                    <form class="inline-form" action="/admin/equipment/categories/{{_id}}/active" method="POST">
+                        <input type="hidden" name="isActive" value="{{toggleValue}}">
+                        <button type="submit" class="secondary">{{toggleLabel}}</button>
+                    </form>
+                </td>
+            </tr>
+        {{/each}}
+    </tbody>
+</table>
+ 

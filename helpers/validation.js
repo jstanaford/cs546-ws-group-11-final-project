@@ -148,7 +148,7 @@ export const ENUMS = {
   role: ['user', 'admin'],
   equipmentStatus: ['available', 'onOffer', 'reserved', 'checkedOut', 'outOfService', 'retired'],
   condition: ['new', 'good', 'fair', 'poor', 'damaged'],
-  serviceEventType: ['return', 'outOfService', 'repairComplete', 'retired'],
+  serviceEventType: ['return', 'outOfService', 'repairComplete', 'retired', 'reactivated'],
   requestType: ['checkout', 'renewal'],
   loanType: ['shortTerm', 'longTerm'],
   requestStatus: ['pending', 'approved', 'denied', 'cancelled', 'issued', 'released'],
