@@ -1,1 +1,19 @@
 <h1>Waitlist</h1>
+
+<h2>Items You Are Waiting For</h2>
+{{#if waitlistItems.length}}
+    {{#each waitlistItems}}
+        <div class="waitlist-class">
+            <h3>{{this.equipmentName}}</h3>
+            <details>
+                <summary>Details</summary>
+                <p>Loan Type: {{this.loanType}}</p>
+                <p>Waitlist Position: {{this.position}}</p>
+                <p>Joined Waitlist At: {{this.joinedAt}}</p>
+            </details>
+            <p>Position in Waitlist: {{this.position}}</p>
+        </div>
+    {{/each}}
+{{else}}
+    <p>You are currently not on any waitlists.</p>
+{{/if}}

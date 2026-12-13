@@ -1,18 +1,18 @@
 .specifications {
-    margin: 10px 0;
+  margin: 10px 0;
 }
 
 .spec-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 12px;
-    border-bottom: 1px solid #1f3a5f;
-    gap: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #1f3a5f;
+  gap: 15px;
 }
 
 .spec-row:nth-child(odd) {
-    background-color: #f4f4f4;
+  background-color: #f4f4f4;
 }
 
 .equipment-card,
@@ -21,7 +21,7 @@
 .no-pending-requests,
 .checkout-history-card,
 .no-checkout-history {
-    background-color: #fffffe;
-    border: 1px solid #cfd6e0;
-    padding: 8px;
+  background-color: #fffffe;
+  border: 1px solid #cfd6e0;
+  padding: 8px;
 }

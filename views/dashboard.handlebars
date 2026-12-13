@@ -16,19 +16,20 @@
                 {{#if renewalPending}}
                     <p>Renewal Status: Pending</p>
                 {{else if renewalAvailable}}
+                    <p>Renewal Status: Available</p>
                     <form action="/requests/{{equipmentId}}/renewal" method="POST">
                         <input type="hidden" name="loanType" value="{{loanType}}">
                         <button type="submit">Request Renewal</button>
                     </form>
                 {{else}}
-                    <p>Renewal unavailable</p>
+                    <p>Renewal Status: unavailable</p>
                 {{/if}}
             {{else}}
                 <p>Due Date: No due dates for long term loans</p>
             {{/if}}
 
             <p>{{equipment.description}}</p>
-            
+
             <details>
                 <summary>Specifications</summary>
                 <dl class="specifications">
