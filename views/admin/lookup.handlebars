@@ -1,0 +1,44 @@
+{{!-- extra 1, the asset tag quick lookup. part b --}}
+<h1>Asset Tag Lookup</h1>
+ 
+{{#if error}}
+    <p class="error" id="client-error">{{error}}</p>
+{{/if}}
+ 
+<form id="lookup-form" class="check-form" action="/admin/lookup" method="GET" novalidate>
+    <fieldset>
+        <legend>Find an Item</legend>
+ 
+        <label for="assetTag">Asset Tag</label>
+        <input type="text" name="assetTag" id="assetTag" value="{{assetTag}}" required>
+ 
+        <button type="submit">Look Up</button>
+    </fieldset>
+</form>
+ 
+{{#if item}}
+    <fieldset>
+        <legend>{{item.name}}</legend>
+        <dl>
+            <dt>Asset Tag:</dt>
+            <dd>{{item.assetTag}}</dd>
+ 
+            <dt>Status:</dt>
+            <dd>{{item.status}}</dd>
+ 
+            <dt>Condition:</dt>
+            <dd>{{item.condition}}</dd>
+ 
+            <dt>Category:</dt>
+            <dd>{{categoryName}}</dd>
+ 
+            <dt>Location:</dt>
+            <dd>{{locationName}}</dd>
+        </dl>
+        <a href="/admin/equipment/{{item._id}}">Open full item page</a>
+    </fieldset>
+{{/if}}
+ 
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/adminEquipment.js"></script>
+ 
