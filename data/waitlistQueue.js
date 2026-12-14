@@ -1,7 +1,7 @@
 import {equipment, waitlistEntries, loans} from '../config/mongoCollections.js';
 import {createRequest} from './requests.js'
 import * as helpers from '../helpers/validation.js';
-import { nextAvailableState, undoWaitlistOffer, runLoanOperation, updateCurrent } from './loans.js';
+import { nextAvailableState, runLoanOperation, updateCurrent } from './loans.js';
 
 // Creates a new waitlist entry for a user and equipment.
 export const createWaitlistEntry = async (userId, equipmentId, loanType) => {

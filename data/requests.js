@@ -66,6 +66,10 @@ export const createRequest = async (type, userId, equipmentId, loanType, fromWai
   }
 
   if (type === 'checkout') {
+    // overdue users are blocked even when accepting a waitlist offer, so the offer can lapse
+    if ((await overdueLoans(userId)).length > 0) {
+      throw 'Error: user has overdue loans and cannot request new equipment';
+    }
     if (fromWaitlist) {
       if (equip.status !== 'onOffer' || !equip.currentWaitlistEntryId) {
         throw 'Error: this waitlist offer is no longer available';
