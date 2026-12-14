@@ -85,6 +85,15 @@ router
             sortLocationDesc: sortBy === 'locationDesc'
         });
         } catch (e) {
+        // a string is a validation failure from the data layer, so thats the users bad input
+        if (typeof e === 'string') {
+            return res.status(400).render('error', {
+                title: 'Error',
+                stylesheet: 'error.css',
+                code: 400,
+                message: e
+            });
+        }
         res.status(500).render('error', {
             title: 'Error',
             stylesheet: 'error.css',
