@@ -32,9 +32,9 @@ const seed = async () => {
   const seededEquipment = await seedEquipment(seededUsers, seededCatalog);
   console.log(`  equipment: ${seededEquipment.count}`);
 
-  // requests and waitlist entries need a user and a piece of equipment
+  // requests need a user and a piece of equipment
   const seededRequests = await seedRequests(seededUsers, seededEquipment);
-  console.log(`  requests and waitlist entries: ${seededRequests.count}`);
+  console.log(`  requests: ${seededRequests.count}`);
 
   // loans come out of requests, so they go last
   const seededLoans = await seedLoans(seededUsers, seededEquipment, seededRequests);
