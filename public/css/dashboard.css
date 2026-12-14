@@ -20,7 +20,8 @@
 .request-card,
 .no-pending-requests,
 .checkout-history-card,
-.no-checkout-history {
+.no-checkout-history,
+.no-approved-requests {
   background-color: #fffffe;
   border: 1px solid #cfd6e0;
   padding: 8px;

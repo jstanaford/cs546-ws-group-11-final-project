@@ -3,7 +3,8 @@ import {requireLogin} from './middleware.js';
 import {
   getUserPendingRequests,
   getCheckoutHistory,
-  getActiveLoansWithRenewalStatus
+  getActiveLoansWithRenewalStatus,
+  getUserApprovedRequests
 } from '../data/requests.js';
 
 const router = Router();
@@ -23,6 +24,8 @@ router.route('/').get(requireLogin, async (req, res) => {
 
     const checkoutHistory = await getCheckoutHistory(userId);
 
+    const approvedRequests = await getUserApprovedRequests(userId);
+
     return res.render('dashboard', {
       title: 'Equipment Dashboard',
       stylesheet: 'dashboard.css',
@@ -30,9 +33,13 @@ router.route('/').get(requireLogin, async (req, res) => {
       equipment: activeLoans,
       pendingRequest: pendingRequest,
       request: allPendingRequests,
-      checkoutHistory: checkoutHistory
+      checkoutHistory: checkoutHistory,
+      approvedRequests: approvedRequests
     });
   } catch (e) {
+    if (typeof e === 'string') {
+      return res.status(400).render('error', {title: 'Error', code: 400, message: e});
+    }
     return res.status(500).render('error', {title: '500 Error', code: 500, message: e});
   }
 });

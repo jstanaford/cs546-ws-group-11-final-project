@@ -10,7 +10,7 @@
         <div class="equipment-card">
             <h3>{{equipment.name}}</h3>
 
-            {{#if (eq loanType "shortTerm")}}
+            {{#if isShortTerm}}
                 <p>Due Date: {{dueDate}}</p>
 
                 {{#if renewalPending}}
@@ -49,6 +49,25 @@
     </div>
 {{/if}}
 
+<h2>Approved Requests:</h2>
+{{#if approvedRequests.length}}
+    {{#each approvedRequests}}
+        <div class="request-card">
+            <h3>{{equipment.name}}</h3>
+            <p>Request Type: {{type}}</p>
+            <p>Loan Type: {{loanType}}</p>
+            <p>Status: {{status}}</p>
+
+            <p>Requested At: {{requestedAt}}</p>
+            <p>Approved At: {{decidedAt}}</p>
+        </div>
+    {{/each}}
+{{else}}
+    <div class="no-approved-requests">
+        <p>You don't have any approved requests.</p>
+    </div>
+{{/if}}
+
 <h2>Pending Requests:</h2>
 {{#if pendingRequest}}
     {{#each request}}
@@ -83,7 +102,7 @@
 
 <h2>Checkout History</h2>
 {{#if checkoutHistory}}
-    {{#each equipment}}
+    {{#each checkoutHistory}}
         <div class="checkout-history-card">
             <h3>{{equipment.name}}</h3>
             <p>{{equipment.description}}</p>

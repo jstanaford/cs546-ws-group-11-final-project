@@ -36,29 +36,43 @@ router.route('/').get(requireLogin, async (req, res) => {
   }
 });
 
-router.route('/:id').post(requireLogin, async (req, res) => {
-  try {
-    let userId = req.session.user._id;
-    let equipmentId = req.params.id;
-    let loanType = req.body.loanType;
+router.route('/:id')
+    .get(requireLogin, async (req, res) => {
+        let equipmentId = req.params.id;
+        return res.render('waitlistRequest', {
+            title: 'Join Waitlist',
+            confirmation: false,
+            equipmentId: equipmentId,
+            stylesheet: 'waitlist.css'
+        });
+    })
+    .post(requireLogin, async (req, res) => {
+    try {
+        let requestInfo = req.body;
+        if (!requestInfo || typeof requestInfo !== 'object') {
+        return res.status(400).json({error: 'Please fill out the form.'});
+        }
+        
+        if (!requestInfo.loanType || (requestInfo.loanType !== 'shortTerm' && requestInfo.loanType !== 'longTerm')) {
+        return res.status(400).json({error: 'Please select a loan type.'});
+        }
+        
+        if (requestInfo.agree !== true) {
+        return res.status(400).json({error: 'Please agree to the loan terms.'});
+        }
 
-    await createWaitlistEntry(userId, equipmentId, loanType);
-    return res.redirect('/waitlist');
-  } catch (e) {
-    if (typeof e === 'string') {
-      return res.status(400).render('error', {
-        title: 'Error',
-        error: e,
-        stylesheet: 'error.css'
-      });
+        const waitlistEntry = await createWaitlistEntry(req.session.user._id, req.params.id, requestInfo.loanType);
+        return res.status(200).json({
+            message:
+            'You have joined the queue! You can view your position on the waitlist at your waitlist views and choose if you want to leave the queue.'
+        });
+    } catch (e) {
+        if (typeof e === 'string') {
+        return res.status(400).json({error: e});
+        }
+        return res.status(500).json({error: 'An error occurred while submitting the request.'});
     }
-    return res.status(500).render('error', {
-      title: 'Error',
-      error: e,
-      stylesheet: 'error.css'
     });
-  }
-});
 
 router.route('/:id/leave').post(requireLogin, async (req, res) => {
   try {
@@ -83,7 +97,7 @@ router.route('/:id/accept').post(requireLogin, async (req, res) => {
     let userId = req.session.user._id;
     let equipmentId = req.params.id;
 
-    await acceptWaitlistOffer(userId, equipmentId);
+    const result = await acceptWaitlistOffer(userId, equipmentId);
     return res.redirect('/waitlist');
   } catch (e) {
     if (typeof e === 'string') {
@@ -106,7 +120,7 @@ router.route('/:id/decline').post(requireLogin, async (req, res) => {
     let userId = req.session.user._id;
     let equipmentId = req.params.id;
 
-    await declineWaitlistOffer(userId, equipmentId);
+    const result = await declineWaitlistOffer(userId, equipmentId);
     return res.redirect('/waitlist');
   } catch (e) {
     if (typeof e === 'string') {

@@ -65,8 +65,16 @@ export const createRequest = async (type, userId, equipmentId, loanType, fromWai
     loanId = loan._id;
   }
 
-  if (equip.status !== 'available' && type === 'checkout') {
-    throw 'Error: equipment is not available';
+  if (type === 'checkout') {
+    if (fromWaitlist) {
+      if (equip.status !== 'onOffer' || !equip.currentWaitlistEntryId) {
+        throw 'Error: this waitlist offer is no longer available';
+      }
+    } else {
+      if (equip.status !== 'available') {
+        throw 'Error: equipment is not available';
+      }
+    }
   }
 
   const newRequest = {
@@ -208,13 +216,13 @@ export const renewalLimitReached = async (loanId) => {
   }
 
   const equipmentCollection = await equipment();
-  let equipment = await equipmentCollection.findOne({_id: loan.equipmentId});
-  if (!equipment) {
+  let equip = await equipmentCollection.findOne({_id: loan.equipmentId});
+  if (!equip) {
     throw 'Error: could not find equipment';
   }
 
   const categoryCollection = await categories();
-  let category = await categoryCollection.findOne({_id: new ObjectId(equipment.categoryId)});
+  let category = await categoryCollection.findOne({_id: new ObjectId(equip.categoryId)});
   if (!category) {
     throw 'Error: could not find category';
   }
@@ -247,9 +255,28 @@ export const getActiveLoansWithRenewalStatus = async (userId) => {
     loansWithRenewalStatus.push({
       ...loan,
       renewalAvailable: !renewLimReach && !pendingRenewal,
-      renewalPending: pendingRenewal !== null
+      renewalPending: pendingRenewal !== null,
+      isShortTerm: loan.loanType === 'shortTerm'
     });
   }
 
   return loansWithRenewalStatus;
+};
+
+export const getUserApprovedRequests = async (userId) => {
+  userId = helpers.checkId(userId);
+
+  const requestCollection = await requests();
+  const equipmentCollection = await equipment();
+  const approvedRequests = await requestCollection.find({userId: userId, status: 'approved', type: 'checkout'}).toArray();
+
+  let requestsWithEquipment = [];
+
+  for (let request of approvedRequests) {
+    const equipmentItem = await equipmentCollection.findOne({_id: request.equipmentId});
+
+    requestsWithEquipment.push({...request, equipment: equipmentItem});
+  }
+
+  return requestsWithEquipment;
 };
