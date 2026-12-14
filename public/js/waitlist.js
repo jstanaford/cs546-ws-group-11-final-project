@@ -35,7 +35,7 @@ if (waitlistForm.length) {
       }),
       success: function (response) {
         confirmation.text(response.message).show();
-        checkoutForm[0].reset();
+        waitlistForm[0].reset();
       },
       error: function (xhr) {
         if (xhr.responseJSON && xhr.responseJSON.error) {

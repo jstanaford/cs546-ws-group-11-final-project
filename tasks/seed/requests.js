@@ -1,4 +1,4 @@
-import {requests} from '../../config/mongoCollections.js';
+import {requests, equipment} from '../../config/mongoCollections.js';
 import {createRequest} from '../../data/requests.js';
 // requests. part d
 // seed.js calls this as seedRequests(seededUsers, seededEquipment), so take
@@ -39,6 +39,19 @@ export const seedRequests = async (seededUsers, seededEquipment) => {
         status: 'approved',
         decidedAt: new Date(),
         decidedBy: userId
+      }
+    }
+  );
+
+  // a real approval also reserves the item, so do the same here or Issue 400s
+  const equipmentCollection = await equipment();
+
+  await equipmentCollection.updateOne(
+    {_id: approvedRequest.equipmentId},
+    {
+      $set: {
+        status: 'reserved',
+        currentRequestId: approvedRequest._id
       }
     }
   );
