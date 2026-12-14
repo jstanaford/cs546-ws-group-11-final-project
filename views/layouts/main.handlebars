@@ -24,14 +24,19 @@ from the session, so no route has to pass the user down just for the header }}
                     <li><a href="/waitlist">Waitlist</a></li>
 
                     {{#if isAdmin}}
-                        <li><a href="/admin/equipment">Equipment</a></li>
-                        <li><a href="/admin/queue">Requests</a></li>
-                        <li><a href="/admin/returns">Returns</a></li>
-                        <li><a href="/admin/overdue">Overdue</a></li>
-                        <li><a href="/admin/lookup">Asset Lookup</a></li>
-                        <li><a href="/admin/accounts">Accounts</a></li>
-                        <li><a href="/admin/notifications">Notifications</a></li>
-                        <li><a href="/admin/reports">Reports</a></li>
+                        <li class="nav-admin">
+                            <span class="nav-admin-label">Admin</span>
+                            <ul class="nav-admin-links">
+                                <li><a href="/admin/equipment">Equipment</a></li>
+                                <li><a href="/admin/queue">Requests</a></li>
+                                <li><a href="/admin/returns">Returns</a></li>
+                                <li><a href="/admin/overdue">Overdue</a></li>
+                                <li><a href="/admin/lookup">Asset Lookup</a></li>
+                                <li><a href="/admin/accounts">Accounts</a></li>
+                                <li><a href="/admin/notifications">Notifications</a></li>
+                                <li><a href="/admin/reports">Reports</a></li>
+                            </ul>
+                        </li>
                     {{/if}}
                 <li class="nav-user">{{user.firstName}} {{user.lastName}}</li>
                 <li>
