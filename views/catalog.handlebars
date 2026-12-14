@@ -1,0 +1,105 @@
+<h1>Equipment Catalog</h1>
+<h2>Check through the list of all the equipment available for checkout!</h2>
+
+<form name="catalogForm" action="/catalog" method="GET">
+    <label for="search">Search:</label>
+    <input type="text" name="search" placeholder="Place equipment name" id="search">
+    <button type="submit">Search</button>
+    <div class="filter">
+        <div class="filterAvailability">
+            <p>Filter Availability:</p>
+            <div class="options">
+                <label for="available">
+                    <input type="checkbox" name="filterAvailable" value="available" id="available">
+                    Available
+                </label>
+                <label for="onOffer">
+                    <input type="checkbox" name="filterAvailable" value="onOffer" id="onOffer">
+                    On Offer
+                </label>
+                <label for="reserved">
+                    <input type="checkbox" name="filterAvailable" value="reserved" id="reserved">
+                    Reserved
+                </label>
+                <label for="checkedOut">
+                    <input type="checkbox" name="filterAvailable" value="checkedOut" id="checkedOut">
+                    Checked Out
+                </label>
+                <label for="outOfService">
+                    <input type="checkbox" name="filterAvailable" value="outOfService" id="outOfService">
+                    Out of Service
+                </label>
+                <label for="retired">
+                    <input type="checkbox" name="filterAvailable" value="retired" id="retired">
+                    Retired
+                </label>
+            </div>
+        </div>
+        <div class="sort">
+            <label for="sortBy">Sort By:</label>
+            <select name="sortBy" id="sortBy">
+                <option value="default" {{#if sortDefault}}selected{{/if}}>Default</option>
+                <option value="nameAsc" {{#if sortNameAsc}}selected{{/if}}>Name (A-Z)</option>
+                <option value="nameDesc" {{#if sortNameDesc}}selected{{/if}}>Name (Z-A)</option>
+                <option value="availability" {{#if sortAvailability}}selected{{/if}}>Availability (Available First)</option>
+                <option value="conditionAsc" {{#if sortConditionAsc}}selected{{/if}}>Condition (A-Z)</option>
+                <option value="conditionDesc" {{#if sortConditionDesc}}selected{{/if}}>Condition (Z-A)</option>
+                <option value="locationAsc" {{#if sortLocationAsc}}selected{{/if}}>Location (A-Z)</option>
+                <option value="locationDesc" {{#if sortLocationDesc}}selected{{/if}}>Location (Z-A)</option>
+            </select>
+            <button type="submit">Apply Sorting</button>
+        </div>
+        <div class="filterLocation">
+            <p>Filter Location:</p>
+            <div class="options">
+                {{#each locations}}
+                    <label>
+                        <input type="checkbox" name="filterLocation" value="{{this._id}}">
+                        {{this.name}}
+                    </label>
+                {{/each}}
+            </div>
+        </div>
+        <div class="filterCondition">
+            <p>Filter Condition:</p>
+            <div class="options">
+                <label for="new">
+                    <input type="checkbox" name="filterCondition" value="new" id="new">
+                    New
+                </label>
+                <label for="good">
+                    <input type="checkbox" name="filterCondition" value="good" id="good">
+                    Good
+                </label>
+                <label for="fair">
+                    <input type="checkbox" name="filterCondition" value="fair" id="fair">
+                    Fair
+                </label>
+                <label for="poor">
+                    <input type="checkbox" name="filterCondition" value="poor" id="poor">
+                    Poor
+                </label>
+                <label for="damaged">
+                    <input type="checkbox" name="filterCondition" value="damaged" id="damaged">
+                    Damaged
+                </label>
+            </div>
+        </div>
+        <button type="submit">Apply Filters</button>
+    </div>
+</form>
+<a href="/catalog">Clear Filters</a>
+<div class="equ">
+    {{#each equipment}}
+        <div class="equipment-card">
+            <h3><a href="/equipment/{{this._id}}">{{this.name}}</a></h3>
+            <img src="/public/images/{{this.iconType}}.png" alt="{{this.iconType}}">
+            <p>Category: {{this.categoryName}}</p>
+            <p>Availability: {{this.status}}</p>
+            <p>Location: {{this.locationName}}</p>
+            <p>Condition: {{this.condition}}</p>
+        </div>
+    {{else}}
+        <p>No equipment found.</p>
+{{/each}}
+</div>

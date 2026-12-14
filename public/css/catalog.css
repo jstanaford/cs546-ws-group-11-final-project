@@ -1,0 +1,85 @@
+main {
+  max-width: 75%;
+  margin: auto;
+}
+.filter {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.filterAvailability, .filterLocation, .filterCondition {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.options{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.options label {
+    display: inline-flex;
+    flex-direction:row;
+    font-weight:normal;
+    align-items: center;
+    gap: 5px;
+}
+.filter button {
+    width: fit-content;
+}
+a[href="/catalog"] {
+    display: inline-block;
+    margin-top: 10px;
+}
+.equ{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 25px;
+    width: 100%;
+    padding-bottom: 50px;
+}
+.equipment-card {
+    flex: 1 1 250px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background-color: white;
+    box-sizing: border-box;
+}
+.sort {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.sort label {
+    font-weight: bold;
+}
+
+.sort select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    cursor: pointer;
+}
+
+.sort button {
+    padding: 10px 16px;
+    cursor: pointer;
+}
+.equipment-card img {
+    width: 100%;
+    max-width: 250px;
+    height: 160px;
+    object-fit: contain;
+    display: block;
+    margin: 10px 0;
+}
