@@ -1,32 +1,25 @@
-import {requests, waitlistEntries} from '../../config/mongoCollections.js';
+import {requests} from '../../config/mongoCollections.js';
 import {createRequest} from '../../data/requests.js';
-import {createWaitlistEntry} from '../../data/waitlistQueue.js';
-// requests and waitlist entries. part d
+// requests. part d
 // seed.js calls this as seedRequests(seededUsers, seededEquipment), so take
 // the parameters you need and hang your data off real ids
 //
 // what the demo needs:
 //     a pending request so the admin queue is not empty
 //     an approved request that has not been issued
-//     a waitlist with more than one person on it
+//
+// the waitlist is seeded in the equipment seed, see the note further down
 export const seedRequests = async (seededUsers, seededEquipment) => {
   // The user ids
   let userId = seededUsers.user._id;
   let userId2 = seededUsers.others[0]._id;
-  let userId3 = seededUsers.others[1]._id;
 
   // The equipment ids
   let equipmentId = seededEquipment.all[0]._id;
   let equipmentId2 = seededEquipment.all[1]._id;
 
   // Creating a pending request
-  const pendingRequest = await createRequest(
-    'checkout', 
-    userId, 
-    equipmentId, 
-    'shortTerm', 
-    false
-  );
+  const pendingRequest = await createRequest('checkout', userId, equipmentId, 'shortTerm', false);
 
   // Creating a approved request
   const approvedRequest = await createRequest(
@@ -41,42 +34,21 @@ export const seedRequests = async (seededUsers, seededEquipment) => {
 
   await requestCollection.updateOne(
     {_id: approvedRequest._id},
-    {$set: {
-      status: 'approved', 
-      decidedAt: new Date(), 
-      decidedBy: userId
-    }}
+    {
+      $set: {
+        status: 'approved',
+        decidedAt: new Date(),
+        decidedBy: userId
+      }
+    }
   );
 
-  
-  const offeredItem = seededEquipment.all.find(
-    (item) => item.assetTag === 'LAP-005'
-  );
-
-  const firstEntry = await createWaitlistEntry(
-    userId,
-    offeredItem._id,
-    'shortTerm'
-  );
-
-  const secondEntry = await createWaitlistEntry(
-    userId3,
-    offeredItem._id,
-    'shortTerm'
-  );
-
-  const waitlistCollection = await waitlistEntries();
-  const offeredAt = new Date();
-  const offerExpiresAt = new Date(offeredAt.getTime() + 24 * 60 * 60 * 1000);
-
-  await waitlistCollection.updateOne(
-    {_id: firstEntry._id},
-    {$set: {status: 'offered', offeredAt: offeredAt, offerExpiresAt: offerExpiresAt}}
-  );
+  // the on offer item and its two person waitlist already get seeded in the equipment seed,
+  // which also sets the item's status and currentWaitlistEntryId. making those entries again
+  // here just collides, so requests are what this file adds
 
   return {
     requests: [pendingRequest, approvedRequest],
-    waitlist: [firstEntry, secondEntry],
-    count: 4
+    count: 2
   };
 };
