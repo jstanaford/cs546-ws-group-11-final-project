@@ -1,0 +1,23 @@
+#terms {
+  font-style: italic;
+  font-size: small;
+}
+
+#agree {
+  width: 30px;
+}
+
+.confirmation {
+  border-left: 4px solid #2da84e;
+  background: #dbf3e1;
+  color: #217b39;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.waitlist-class {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}

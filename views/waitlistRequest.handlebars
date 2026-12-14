@@ -1,0 +1,30 @@
+<h1>Join Waitlist</h1>
+
+<p class="error" id="error" hidden></p>
+
+<p class="confirmation" id="confirmation" hidden></p>
+
+<form id="waitlistForm" action="/waitlist/{{equipmentId}}" method="POST">
+    <fieldset>
+        <legend>Join Waitlist</legend>
+
+        <label for="termLength">Select Term</label>
+        <select id="loanType" name="loanType">
+            <option value="" selected>Select a loan type</option>
+            <option value="shortTerm">Short Term</option>
+            <option value="longTerm">Long Term</option>
+        </select>
+
+        <label for="agree">I agree to the loan terms <input type="checkbox" id="agree" name="agree"></label>
+        <p id="terms">Equipment is owned by the company and are only rented out to employees for company use, when loan term is over the equipment is expected to be returned. 
+            Employees who are found using the equipment for personal use without authorization are subject to punishment such as being asked to return the equipment, and being given less priority when on waitlist for equipments. 
+            If there is substantial damage to the equipment or it was lost, employee is expected to pay partially, up to fully, for the damages.</p>
+        
+        <button type="submit">Create Request</button>
+    </fieldset>
+</form>
+
+<p>Go back to the <a href="/equipment/{{equipmentId}}">equipment page</a></p>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/public/js/waitlist.js"></script>

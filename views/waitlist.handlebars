@@ -1,0 +1,34 @@
+<h1>Waitlist</h1>
+
+<h2>Items You Are Waiting For</h2>
+{{#if waitlistItems.length}}
+    {{#each waitlistItems}}
+        <div class="waitlist-class">
+            <h3>{{this.equipmentName}}</h3>
+            <details>
+                <summary>Details</summary>
+                <p>Loan Type: {{this.loanType}}</p>
+                <p>Waitlist Position: {{this.position}}</p>
+                <p>Joined Waitlist At: {{this.joinedAt}}</p>
+            </details>
+            <p>Position in Waitlist: {{this.position}}</p>
+            {{#if this.offered}}
+                <form action="/waitlist/{{this.equipmentId}}/accept" method="POST">
+                    <input type="hidden" name="waitlistId" value="{{this.equipmentId}}">
+                    <button type="submit">Accept Offer</button>
+                </form>
+                <form action="/waitlist/{{this.equipmentId}}/decline" method="POST">
+                    <input type="hidden" name="waitlistId" value="{{this.equipmentId}}">
+                    <button type="submit">Decline Offer</button>
+                </form>
+            {{else}}
+                <form action="/waitlist/{{this.equipmentId}}/leave" method="POST">
+                    <input type="hidden" name="waitlistId" value="{{this.equipmentId}}">
+                    <button type="submit">Leave Waitlist</button>
+                </form>
+            {{/if}}
+        </div>
+    {{/each}}
+{{else}}
+    <p>You are currently not on any waitlists.</p>
+{{/if}}
