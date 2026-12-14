@@ -26,7 +26,7 @@ router
         popularItems: popularItems,
         availabilityByCategory: availabilityByCategory
       });
-    } catch (e) {
+    } catch {
       res.status(500).render('error', {
         title: 'Error',
         stylesheet: 'error.css',

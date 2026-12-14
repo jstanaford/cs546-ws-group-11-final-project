@@ -61,7 +61,7 @@ router.route('/:id')
         return res.status(400).json({error: 'Please agree to the loan terms.'});
         }
 
-        const waitlistEntry = await createWaitlistEntry(req.session.user._id, req.params.id, requestInfo.loanType);
+        await createWaitlistEntry(req.session.user._id, req.params.id, requestInfo.loanType);
         return res.status(200).json({
             message:
             'You have joined the queue! You can view your position on the waitlist at your waitlist views and choose if you want to leave the queue.'
@@ -97,7 +97,7 @@ router.route('/:id/accept').post(requireLogin, async (req, res) => {
     let userId = req.session.user._id;
     let equipmentId = req.params.id;
 
-    const result = await acceptWaitlistOffer(userId, equipmentId);
+    await acceptWaitlistOffer(userId, equipmentId);
     return res.redirect('/waitlist');
   } catch (e) {
     if (typeof e === 'string') {
@@ -120,7 +120,7 @@ router.route('/:id/decline').post(requireLogin, async (req, res) => {
     let userId = req.session.user._id;
     let equipmentId = req.params.id;
 
-    const result = await declineWaitlistOffer(userId, equipmentId);
+    await declineWaitlistOffer(userId, equipmentId);
     return res.redirect('/waitlist');
   } catch (e) {
     if (typeof e === 'string') {

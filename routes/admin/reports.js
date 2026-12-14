@@ -196,7 +196,7 @@ router
         utilization: utilization,
         allLoans: allLoans
       });
-    } catch (e) {
+    } catch {
       res.status(500).render('error', {
         title: 'Error',
         stylesheet: 'error.css',
