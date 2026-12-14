@@ -8,8 +8,11 @@ CS 546 Web Programming I, Group 11.
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22 or newer
 - MongoDB running locally on port 27017
+
+The handlebars package is the one that sets the Node version, so anything older than 22
+will not install it cleanly.
 
 ## Running it
 
@@ -26,10 +29,15 @@ back to a clean state.
 
 ## Seeded accounts
 
-| Email                  | Password     | Role  |
-| ---------------------- | ------------ | ----- |
-| admin@techcheckout.com | Checkout123! | admin |
-| user@techcheckout.com  | Checkout123! | user  |
+Every account uses the password `Checkout123!`.
+
+| Name           | Email                  | Role  | Notes                                       |
+| -------------- | ---------------------- | ----- | ------------------------------------------- |
+| Dana Whitfield | admin@techcheckout.com | admin | The only administrator                      |
+| Maya Chen      | user@techcheckout.com  | user  | Has a waitlist offer waiting to be accepted |
+| Omar Haddad    | omar@techcheckout.com  | user  | Has approved requests ready to be picked up |
+| Priya Raman    | priya@techcheckout.com | user  | Has the overdue loan                        |
+| Leo Fabian     | leo@techcheckout.com   | user  | Deactivated, so sign in will not work       |
 
 ## Where things live
 
