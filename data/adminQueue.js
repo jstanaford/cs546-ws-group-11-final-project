@@ -13,6 +13,7 @@ import {
   undoWaitlistOffer
 } from './loans.js';
 import {createApprovalNotifications} from './notifications.js';
+import {releaseOfferedItem} from './requests.js';
 
 export const getRequestQueue = async () => {
   const collection = await requests();
@@ -91,22 +92,50 @@ export const approveRequest = (requestId, adminId) => {
         await restoreApproval(request, decision);
         throw error;
       }
-    } else {
+    } 
+    else {
       checkEnum(request.type, 'request type', ['checkout']);
       await checkBorrowingPolicy(request.userId, category, now);
+      const fromWaitlist = request.fromWaitlist === true;
+      let claim = {status: 'available'};
+      if (fromWaitlist) {
+        if (!item.currentWaitlistEntryId) {
+          throw 'This waitlist offer is no longer available.';
+        }
+        claim = {
+          status: 'onOffer',
+          currentWaitlistEntryId: item.currentWaitlistEntryId
+        };
+      }
       await updateCurrent(
         inventory,
-        {_id: item._id, status: 'available', condition: {$ne: 'damaged'}},
-        {$set: {status: 'reserved', currentRequestId: request._id}},
-        'This equipment is no longer available.'
+        {_id: item._id, ...claim, condition: {$ne: 'damaged'}},
+        {
+          $set: {
+            status: 'reserved',
+            currentRequestId: request._id,
+            currentWaitlistEntryId: null
+          }
+        },
+        fromWaitlist
+          ? 'This waitlist offer is no longer available.'
+          : 'This equipment is no longer available.'
       );
+
       try {
         await changeRequest(decision);
-      } catch (error) {
+      } 
+      catch (error) {
         await updateCurrent(
           inventory,
           {_id: item._id, ...reservedFor(request)},
-          {$set: {status: 'available', currentRequestId: item.currentRequestId ?? null}},
+          {
+            $set: {
+              status: item.status,
+              currentRequestId: item.currentRequestId ?? null,
+              currentWaitlistEntryId: item.currentWaitlistEntryId ?? null
+            }
+          },
           'The reservation changed before it could be undone.'
         );
         throw error;
@@ -137,25 +166,42 @@ const restoreApproval = async (request, decision) => {
   );
 };
 
-export const denyRequest = async (requestId, adminId, reason) => {
-  const _id = checkId(requestId, 'request');
+export const denyRequest = (requestId, adminId, reason) => {
   adminId = checkId(adminId, 'administrator');
   reason = checkString(reason, 'denial reason');
-  if (reason.length > 500) throw 'Denial reasons must be 500 characters or fewer.';
-  const collection = await requests();
-  await updateCurrent(
-    collection,
-    {_id, status: 'pending'},
-    {
-      $set: {
-        status: 'denied',
-        denialReason: sanitize(reason),
-        decidedAt: new Date(),
-        decidedBy: adminId
-      }
-    },
-    'This request is no longer pending.'
-  );
+  if (reason.length > 500) {
+    throw 'Denial reasons must be 500 characters or fewer.';
+  }
+  return withRequest(requestId, 'pending', async (request, changeRequest) => {
+    await changeRequest({
+      status: 'denied',
+      denialReason: sanitize(reason),
+      decidedAt: new Date(),
+      decidedBy: adminId
+    });
+    if (request.type !== 'checkout' || request.fromWaitlist !== true) {
+      return;
+    }
+    try {
+      await releaseOfferedItem(request);
+    } catch (error) {
+      const collection = await requests();
+      await updateCurrent(
+        collection,
+        {_id: request._id, status: 'denied'},
+        {
+          $set: {
+            status: 'pending',
+            denialReason: request.denialReason ?? null,
+            decidedAt: request.decidedAt ?? null,
+            decidedBy: request.decidedBy ?? null
+          }
+        },
+        'The denial changed before it could be undone.'
+      );
+      throw error;
+    }
+  });
 };
 
 const reservedFor = (request) => ({status: 'reserved', currentRequestId: request._id});
