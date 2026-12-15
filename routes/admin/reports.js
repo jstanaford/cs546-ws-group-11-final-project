@@ -86,7 +86,8 @@ router.route('/').get(async (req, res) => {
       }
       if (validReturnedLoans > 0) {
         hRL = true;
-        averageLoanDuration = totalLoanDuration / validReturnedLoans / (24 * 60 * 60 * 1000);
+        averageLoanDuration =
+          Math.round((totalLoanDuration / validReturnedLoans / (24 * 60 * 60 * 1000)) * 10) / 10;
       }
     }
     if (allLoans.length === 0) {
