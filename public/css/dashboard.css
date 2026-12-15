@@ -1,25 +1,17 @@
-.specifications {
-  margin: 10px 0;
+table {
+  background-color: #fffffe;
+  border-collapse: collapse;
+  margin: 20px 0 30px;
 }
 
-.spec-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  border-bottom: 1px solid #1f3a5f;
-  gap: 15px;
+th,
+td {
+  padding: 10px;
+  text-align: left;
 }
 
-.spec-row:nth-child(odd) {
-  background-color: #f4f4f4;
-}
-
-.equipment-card,
 .no-equipment,
-.request-card,
 .no-pending-requests,
-.checkout-history-card,
 .no-checkout-history,
 .no-approved-requests {
   background-color: #fffffe;

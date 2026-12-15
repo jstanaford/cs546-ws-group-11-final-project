@@ -2,8 +2,8 @@ import {equipment, requests, loans, locations} from '../config/mongoCollections.
 import {getAllCategories} from './categories.js';
 
 export const getTotalCheckouts = async () => {
-    const loanCollection = await loans();
-    return await loanCollection.countDocuments({});
+  const loanCollection = await loans();
+  return await loanCollection.countDocuments({});
 };
 export const getEquipmentRequestStats = async () => {
   const equipmentCollection = await equipment();
@@ -116,18 +116,20 @@ export const getEquipmentByLocation = async () => {
   }
   return equipmentByLocation;
 };
-export const getBadEquipment= async() => {
+export const getBadEquipment = async () => {
   const equipmentCollection = await equipment();
   const allEquipment = await equipmentCollection.find({}).toArray();
-  const badEquipment = allEquipment.filter(equipment => equipment.condition === 'poor' || equipment.condition === 'damaged');
+  const badEquipment = allEquipment.filter(
+    (equipment) => equipment.condition === 'poor' || equipment.condition === 'damaged'
+  );
   return badEquipment;
 };
-export const getEquipmentByManufacturer= async() => {
+export const getEquipmentByManufacturer = async () => {
   const equipmentCollection = await equipment();
   const allEquipment = await equipmentCollection.find({}).toArray();
   const equipmentByManufacturer = {};
   for (let item of allEquipment) {
-    let manufacturer = "Unknown";
+    let manufacturer = 'Unknown';
     if (item.manufacturer && item.manufacturer.trim().length !== 0) {
       manufacturer = item.manufacturer.trim().toLowerCase();
     }

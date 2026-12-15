@@ -69,7 +69,7 @@ export const createRequest = async (type, userId, equipmentId, loanType, fromWai
     const overdue = await overdueLoans(userId);
     //added to make sure to block overdue users from making a checkout request
     if (overdue.length > 0) {
-        throw 'You have an overdue loan and cannot submit a new checkout request.';
+      throw 'You have an overdue loan and cannot submit a new checkout request.';
     }
     if (fromWaitlist) {
       if (equip.status !== 'onOffer' || !equip.currentWaitlistEntryId) {
@@ -143,7 +143,8 @@ export const getUserPendingRequests = async (userId) => {
   // Have each request be attached with the equipment that it is requesting for
   for (let request of pendingRequests) {
     let equipment = await equipmentCollection.findOne({_id: request.equipmentId});
-    requestsWithEquip.push({...request, equipment: equipment});
+    let equipmentItem = withSpecifications(equipment);
+    requestsWithEquip.push({...request, equipment: equipmentItem});
   }
 
   return requestsWithEquip;
@@ -180,6 +181,7 @@ export const getCheckoutHistory = async (userId) => {
 
   const loanCollection = await loans();
   const equipmentCollection = await equipment();
+  const requestCollection = await requests();
   const loanHistory = await loanCollection.find({userId: userId}).sort({issuedAt: -1}).toArray();
   if (!loanHistory) {
     throw 'Error: could not retrieve loan history';
@@ -187,7 +189,23 @@ export const getCheckoutHistory = async (userId) => {
   let loansWithEquipment = [];
   for (let loan of loanHistory) {
     const equipment = await equipmentCollection.findOne({_id: loan.equipmentId});
-    loansWithEquipment.push({...loan, equipment});
+    if (!equipment) {
+      throw 'Error: could not find equipment';
+    }
+
+    let equipmentItem = withSpecifications(equipment);
+    let request = null;
+
+    if (loan.requestId) {
+      request = await requestCollection.findOne({_id: loan.requestId});
+    }
+    loansWithEquipment.push({
+      ...loan,
+      equipment: equipmentItem,
+      type: request ? request.type : 'Walk-up',
+      returnedAt: loan.returnedAt ? loan.returnedAt : 'Not yet returned',
+      requestedAt: request ? request.requestedAt : 'No request was made (walk-up)'
+    });
   }
 
   return loansWithEquipment;
@@ -273,15 +291,27 @@ export const getUserApprovedRequests = async (userId) => {
 
   const requestCollection = await requests();
   const equipmentCollection = await equipment();
-  const approvedRequests = await requestCollection.find({userId: userId, status: 'approved', type: 'checkout'}).toArray();
+  const approvedRequests = await requestCollection
+    .find({userId: userId, status: 'approved', type: 'checkout'})
+    .toArray();
 
   let requestsWithEquipment = [];
 
   for (let request of approvedRequests) {
-    const equipmentItem = await equipmentCollection.findOne({_id: request.equipmentId});
-
+    const equipment = await equipmentCollection.findOne({_id: request.equipmentId});
+    let equipmentItem = withSpecifications(equipment);
     requestsWithEquipment.push({...request, equipment: equipmentItem});
   }
 
   return requestsWithEquipment;
+};
+
+export const withSpecifications = (equipment) => {
+  if (!equipment) {
+    throw 'Error: no equipment';
+  }
+  return {
+    ...equipment,
+    hasSpecifications: equipment.specifications && Object.keys(equipment.specifications).length > 0
+  };
 };

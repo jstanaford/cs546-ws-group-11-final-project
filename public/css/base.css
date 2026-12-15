@@ -15,11 +15,11 @@ body {
   padding: 0;
   font-size: 14pt;
 }
-body{
+body {
   background: #ffffff;
-  color:rgb(21, 126, 170);
+  color: rgb(21, 126, 170);
   font-family: Georgia, Cambria, 'Times New Roman', Times, serif;
-  line-height:1;
+  line-height: 1;
 }
 header {
   background: rgb(21, 126, 170);
@@ -126,12 +126,11 @@ p {
   line-height: 2;
 }
 
-
 .error-list li {
   color: #ff0000;
 }
 a {
-  color:rgb(21, 126, 170);
+  color: rgb(21, 126, 170);
 }
 fieldset {
   background: white;
@@ -217,7 +216,7 @@ button.secondary {
 button.secondary:hover {
   background: #eceff3;
 }
-.error{
+.error {
   color: #7d2520;
   padding: 0.65rem 0.85rem;
   margin-bottom: 1rem;
@@ -236,7 +235,7 @@ button.secondary:hover {
   padding: 0.65rem 0.85rem;
   margin-bottom: 1rem;
 }
-input[type="checkbox"] {
+input[type='checkbox'] {
   display: inline-block;
   width: auto;
   margin-bottom: 0;
