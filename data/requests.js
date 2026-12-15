@@ -1,6 +1,7 @@
 import {ObjectId} from 'mongodb';
 import {requests, loans, equipment, categories} from '../config/mongoCollections.js';
 import * as helpers from '../helpers/validation.js';
+import {nextAvailableState, runLoanOperation, undoWaitlistOffer, updateCurrent} from './loans.js';
 
 // Creates a new request for user, either checkout or renewal.
 // When an offer from the waitlist is accepted then a request is created with fromWaitlist set to true.
@@ -154,29 +155,67 @@ export const getUserPendingRequests = async (userId) => {
   return requestsWithEquip;
 };
 
+// Hands an item that is held for an accepted waitlist offer to the next person, or frees it
+export const releaseOfferedItem = async (request) => {
+  const inventory = await equipment();
+  const item = await inventory.findOne({
+    _id: request.equipmentId,
+    status: 'onOffer',
+    currentWaitlistEntryId: {$ne: null}
+  });
+  if (!item) return;
+  const now = new Date();
+  const next = await nextAvailableState(item, now);
+  try {
+    await updateCurrent(
+      inventory,
+      {_id: item._id, status: 'onOffer', currentWaitlistEntryId: item.currentWaitlistEntryId},
+      {$set: next},
+      'This waitlist offer changed before it could be released.'
+    );
+  } catch (error) {
+    await undoWaitlistOffer(next, now);
+    throw error;
+  }
+};
+
 // Cancels a pending request, user does this from their dashboard
-export const cancelRequest = async (requestId, userId) => {
+export const cancelRequest = (requestId, userId) => {
   requestId = helpers.checkId(requestId);
   userId = helpers.checkId(userId);
 
-  const requestCollection = await requests();
+  return runLoanOperation(async () => {
+    const requestCollection = await requests();
 
-  // Update the status to cancelled
-  const cancelledRequest = await requestCollection.findOneAndUpdate(
-    {
-      _id: new ObjectId(requestId),
-      userId: new ObjectId(userId),
-      status: 'pending'
-    },
-    {$set: {status: 'cancelled'}},
-    {returnDocument: 'after'}
-  );
+    // Update the status to cancelled
+    const cancelledRequest = await requestCollection.findOneAndUpdate(
+      {
+        _id: new ObjectId(requestId),
+        userId: new ObjectId(userId),
+        status: 'pending'
+      },
+      {$set: {status: 'cancelled'}},
+      {returnDocument: 'after'}
+    );
 
-  if (!cancelledRequest) {
-    throw 'Error: request could not be found or could not be cancelled';
-  }
+    if (!cancelledRequest) {
+      throw 'Error: request could not be found or could not be cancelled';
+    }
 
-  return cancelledRequest;
+    if (cancelledRequest.type === 'checkout' && cancelledRequest.fromWaitlist === true) {
+      try {
+        await releaseOfferedItem(cancelledRequest);
+      } catch (error) {
+        await requestCollection.updateOne(
+          {_id: cancelledRequest._id, status: 'cancelled'},
+          {$set: {status: 'pending'}}
+        );
+        throw error;
+      }
+    }
+
+    return cancelledRequest;
+  });
 };
 
 // Retrieves the checkout history for a specific user
