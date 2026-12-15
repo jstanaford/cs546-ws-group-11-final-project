@@ -92,8 +92,7 @@ export const approveRequest = (requestId, adminId) => {
         await restoreApproval(request, decision);
         throw error;
       }
-    } 
-    else {
+    } else {
       checkEnum(request.type, 'request type', ['checkout']);
       await checkBorrowingPolicy(request.userId, category, now);
       const fromWaitlist = request.fromWaitlist === true;
@@ -124,8 +123,7 @@ export const approveRequest = (requestId, adminId) => {
 
       try {
         await changeRequest(decision);
-      } 
-      catch (error) {
+      } catch (error) {
         await updateCurrent(
           inventory,
           {_id: item._id, ...reservedFor(request)},
