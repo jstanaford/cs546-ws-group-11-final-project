@@ -6,6 +6,20 @@
     <input type="text" name="search" placeholder="Place equipment name" id="search">
     <button type="submit">Search</button>
     <div class="filter">
+        <div class="sort">
+            <label for="sortBy">Sort By:</label>
+            <select name="sortBy" id="sortBy">
+                <option value="default" {{#if sortDefault}}selected{{/if}}>Default</option>
+                <option value="nameAsc" {{#if sortNameAsc}}selected{{/if}}>Name (A-Z)</option>
+                <option value="nameDesc" {{#if sortNameDesc}}selected{{/if}}>Name (Z-A)</option>
+                <option value="availability" {{#if sortAvailability}}selected{{/if}}>Availability (Available First)</option>
+                <option value="conditionAsc" {{#if sortConditionAsc}}selected{{/if}}>Condition (A-Z)</option>
+                <option value="conditionDesc" {{#if sortConditionDesc}}selected{{/if}}>Condition (Z-A)</option>
+                <option value="locationAsc" {{#if sortLocationAsc}}selected{{/if}}>Location (A-Z)</option>
+                <option value="locationDesc" {{#if sortLocationDesc}}selected{{/if}}>Location (Z-A)</option>
+            </select>
+            <button type="submit">Apply Sorting</button>
+        </div>
         <div class="filterAvailability">
             <p>Filter Availability:</p>
             <div class="options">
@@ -34,20 +48,6 @@
                     Retired
                 </label>
             </div>
-        </div>
-        <div class="sort">
-            <label for="sortBy">Sort By:</label>
-            <select name="sortBy" id="sortBy">
-                <option value="default" {{#if sortDefault}}selected{{/if}}>Default</option>
-                <option value="nameAsc" {{#if sortNameAsc}}selected{{/if}}>Name (A-Z)</option>
-                <option value="nameDesc" {{#if sortNameDesc}}selected{{/if}}>Name (Z-A)</option>
-                <option value="availability" {{#if sortAvailability}}selected{{/if}}>Availability (Available First)</option>
-                <option value="conditionAsc" {{#if sortConditionAsc}}selected{{/if}}>Condition (A-Z)</option>
-                <option value="conditionDesc" {{#if sortConditionDesc}}selected{{/if}}>Condition (Z-A)</option>
-                <option value="locationAsc" {{#if sortLocationAsc}}selected{{/if}}>Location (A-Z)</option>
-                <option value="locationDesc" {{#if sortLocationDesc}}selected{{/if}}>Location (Z-A)</option>
-            </select>
-            <button type="submit">Apply Sorting</button>
         </div>
         <div class="filterLocation">
             <p>Filter Location:</p>
