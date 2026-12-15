@@ -144,7 +144,11 @@ export const getUserPendingRequests = async (userId) => {
   for (let request of pendingRequests) {
     let equipment = await equipmentCollection.findOne({_id: request.equipmentId});
     let equipmentItem = withSpecifications(equipment);
-    requestsWithEquip.push({...request, equipment: equipmentItem});
+    requestsWithEquip.push({
+      ...request,
+      equipment: equipmentItem,
+      requestedAt: formatDateTime(request.requestedAt)
+    });
   }
 
   return requestsWithEquip;
@@ -203,8 +207,8 @@ export const getCheckoutHistory = async (userId) => {
       ...loan,
       equipment: equipmentItem,
       type: request ? request.type : 'Walk-up',
-      returnedAt: loan.returnedAt ? loan.returnedAt : 'Not yet returned',
-      requestedAt: request ? request.requestedAt : 'No request was made (walk-up)'
+      returnedAt: loan.returnedAt ? formatDateTime(loan.returnedAt) : 'Not yet returned',
+      requestedAt: request ? formatDateTime(request.requestedAt) : 'No request was made (walk-up)'
     });
   }
 
@@ -277,6 +281,7 @@ export const getActiveLoansWithRenewalStatus = async (userId) => {
 
     loansWithRenewalStatus.push({
       ...loan,
+      dueDate: loan.dueDate ? formatDateTime(loan.dueDate) : 'No due date',
       renewalAvailable: !renewLimReach && !pendingRenewal,
       renewalPending: pendingRenewal !== null,
       isShortTerm: loan.loanType === 'shortTerm'
@@ -300,7 +305,12 @@ export const getUserApprovedRequests = async (userId) => {
   for (let request of approvedRequests) {
     const equipment = await equipmentCollection.findOne({_id: request.equipmentId});
     let equipmentItem = withSpecifications(equipment);
-    requestsWithEquipment.push({...request, equipment: equipmentItem});
+    requestsWithEquipment.push({
+      ...request,
+      equipment: equipmentItem,
+      requestedAt: formatDateTime(request.requestedAt),
+      decidedAt: request.decidedAt ? formatDateTime(request.decidedAt) : 'Not yet approved'
+    });
   }
 
   return requestsWithEquipment;
@@ -314,4 +324,15 @@ export const withSpecifications = (equipment) => {
     ...equipment,
     hasSpecifications: equipment.specifications && Object.keys(equipment.specifications).length > 0
   };
+};
+
+export const formatDateTime = (date) => {
+  if (!date) {
+    throw 'Error: date not provided';
+  }
+  let day = String(date.getDate()).padStart(2, '0');
+  let month = String(date.getMonth() + 1).padStart(2, '0');
+  let year = date.getFullYear();
+
+  return year + '-' + month + '-' + day;
 };
