@@ -1,7 +1,7 @@
 import {equipment, waitlistEntries, loans} from '../config/mongoCollections.js';
-import {createRequest} from './requests.js'
+import {createRequest} from './requests.js';
 import * as helpers from '../helpers/validation.js';
-import { nextAvailableState, runLoanOperation, updateCurrent } from './loans.js';
+import {nextAvailableState, runLoanOperation, updateCurrent} from './loans.js';
 
 // Creates a new waitlist entry for a user and equipment.
 export const createWaitlistEntry = async (userId, equipmentId, loanType) => {
@@ -18,7 +18,7 @@ export const createWaitlistEntry = async (userId, equipmentId, loanType) => {
   });
 
   if (activeLoan) {
-    throw 'Error: You cannot join the waitlist for an equipment you currently have checked out.'
+    throw 'Error: You cannot join the waitlist for an equipment you currently have checked out.';
   }
 
   const waitlistCollection = await waitlistEntries();
@@ -88,7 +88,9 @@ export const getWaitlistEntriesByUserId = async (userId) => {
   userId = helpers.checkId(userId);
 
   const waitlistCollection = await waitlistEntries();
-  const entries = await waitlistCollection.find({userId: userId, status: {$in: ['waiting', 'offered']}}).toArray();
+  const entries = await waitlistCollection
+    .find({userId: userId, status: {$in: ['waiting', 'offered']}})
+    .toArray();
   entries.sort((entry1, entry2) => entry1.joinedAt - entry2.joinedAt);
 
   return entries;
@@ -110,7 +112,9 @@ export const getPositionInWaitlist = async (userId, equipmentId) => {
   equipmentId = helpers.checkId(equipmentId);
 
   const entries = await getWaitlistEntriesByEquipmentId(equipmentId);
-  const activeEntries = entries.filter((entry) => entry.status === 'waiting' || entry.status === 'offered');
+  const activeEntries = entries.filter(
+    (entry) => entry.status === 'waiting' || entry.status === 'offered'
+  );
   const position = activeEntries.findIndex(
     (entry) => entry.userId.toString() === userId.toString()
   );
@@ -137,8 +141,8 @@ export const waitlistEntriesWithPosition = async (userId) => {
     }
 
     entriesWithPosition.push({
-      ...entry, 
-      position: position, 
+      ...entry,
+      position: position,
       equipmentName: equipmentItem.name,
       offered: entry.status === 'offered'
     });
@@ -171,7 +175,7 @@ export const acceptWaitlistOffer = async (userId, equipmentId) => {
     status: 'onOffer',
     currentWaitlistEntryId: entry._id
   });
-  
+
   if (!item) {
     throw 'Error: equipment is no longer available for this offer';
   }
@@ -194,7 +198,7 @@ export const acceptWaitlistOffer = async (userId, equipmentId) => {
     throw 'Error: could not update the waitlist entry';
   }
 
-  return {message: 'Successfully accepted the waitlist offer.', request: request}
+  return {message: 'Successfully accepted the waitlist offer.', request: request};
 };
 
 export const declineWaitlistOffer = async (userId, equipmentId) => {
@@ -206,20 +210,30 @@ export const declineWaitlistOffer = async (userId, equipmentId) => {
 
     const waitlistCollection = await waitlistEntries();
     const equipmentCollection = await equipment();
-    
-    const entry = await waitlistCollection.findOne({userId: userId, equipmentId: equipmentId, status: 'offered', offerExpiresAt: {$gt: now}});
+
+    const entry = await waitlistCollection.findOne({
+      userId: userId,
+      equipmentId: equipmentId,
+      status: 'offered',
+      offerExpiresAt: {$gt: now}
+    });
 
     if (!entry) {
       throw 'Error: waitlist offer could not be found or has expired';
     }
 
-    const item = await equipmentCollection.findOne({_id: equipmentId, status: 'onOffer', currentWaitlistEntryId: entry._id});
+    const item = await equipmentCollection.findOne({
+      _id: equipmentId,
+      status: 'onOffer',
+      currentWaitlistEntryId: entry._id
+    });
 
     if (!item) {
       throw 'Error: equipment is no longer being offered to you';
     }
 
-    await updateCurrent(waitlistCollection,
+    await updateCurrent(
+      waitlistCollection,
       {
         _id: entry._id,
         userId: userId,
@@ -233,7 +247,8 @@ export const declineWaitlistOffer = async (userId, equipmentId) => {
 
     try {
       const next = await nextAvailableState(item, now);
-      await updateCurrent(equipmentCollection,
+      await updateCurrent(
+        equipmentCollection,
         {
           _id: equipmentId,
           status: 'onOffer',
@@ -244,13 +259,18 @@ export const declineWaitlistOffer = async (userId, equipmentId) => {
         },
         'The equipment offer has already changed'
       );
-      return {message: 'You have successfully declined the offer.'}
+      return {message: 'You have successfully declined the offer.'};
     } catch (e) {
-      const updatedEntry = await waitlistCollection.findOne({_id: entry._id, status: 'declined', resolvedAt: now});
+      const updatedEntry = await waitlistCollection.findOne({
+        _id: entry._id,
+        status: 'declined',
+        resolvedAt: now
+      });
       if (updatedEntry) {
         await waitlistCollection.updateOne(
           {
-            _id: entry._id, status: 'declined'
+            _id: entry._id,
+            status: 'declined'
           },
           {
             $set: {status: 'offered', resolvedAt: null}
@@ -259,5 +279,5 @@ export const declineWaitlistOffer = async (userId, equipmentId) => {
       }
       throw e;
     }
-  })
+  });
 };

@@ -1,20 +1,21 @@
-h1,h2{
-    text-align:center;
+h1,
+h2 {
+  text-align: center;
 }
-.stat{
-    text-align:center;
-    margin: 20px 0;
-    max-width: 600px;
-    margin: 20px auto;
+.stat {
+  text-align: center;
+  margin: 20px 0;
+  max-width: 600px;
+  margin: 20px auto;
 }
 .stat h3 {
-    margin-top: 25px;
-    margin-bottom: 10px;
+  margin-top: 25px;
+  margin-bottom: 10px;
 }
 .summary {
-    text-align:center;
-    margin: 20px 0;
-    max-width: 600px;
-    margin: 20px auto;
-    border: 5px solid rgb(21, 126, 170);
+  text-align: center;
+  margin: 20px 0;
+  max-width: 600px;
+  margin: 20px auto;
+  border: 5px solid rgb(21, 126, 170);
 }

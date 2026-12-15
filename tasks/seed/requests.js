@@ -1,4 +1,4 @@
-import {requests} from '../../config/mongoCollections.js';
+import {requests, equipment} from '../../config/mongoCollections.js';
 import {createRequest} from '../../data/requests.js';
 // requests. part d
 // seed.js calls this as seedRequests(seededUsers, seededEquipment), so take
@@ -41,6 +41,14 @@ export const seedRequests = async (seededUsers, seededEquipment) => {
         decidedBy: userId
       }
     }
+  );
+
+  const equipmentCollection = await equipment();
+  await equipmentCollection.updateOne(
+    {
+      _id: approvedRequest.equipmentId
+    },
+    {$set: {status: 'reserved', currentRequestId: approvedRequest._id}}
   );
 
   // the on offer item and its two person waitlist already get seeded in the equipment seed,
