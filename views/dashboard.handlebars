@@ -7,7 +7,7 @@
 <h2>Equipment Currently Held:</h2>
 {{#if currentEquip}}
     <table>
-        <thread>
+        <thead>
             <tr>
                 <th>Equipment</th>
                 <th>Description</th>
@@ -16,7 +16,7 @@
                 <th>Renewal Status</th>
                 <th>Specifications</th>
             </tr>
-        </thread>
+        </thead>
         <tbody>
             {{#each equipment}}
                 <tr>
@@ -27,7 +27,7 @@
                         {{#if isShortTerm}}
                             {{dueDate}}
                         {{else}}
-                            No due date for loan term loans
+                            No due date for long term loans
                         {{/if}}
                     </td>
                     <td>
@@ -104,7 +104,7 @@
 <h2>Pending Requests:</h2>
 {{#if pendingRequest}}
     <table>
-        <thread>
+        <thead>
             <tr>
                 <th>Equipment</th>
                 <th>Description</th>
@@ -114,7 +114,7 @@
                 <th>Specifications</th>
                 <th>Action</th>
             </tr>
-        </thread>
+        </thead>
         <tbody>
             {{#each request}}
                 <tr>
@@ -154,17 +154,17 @@
 <h2>Checkout History</h2>
 {{#if checkoutHistory}}
     <table>
-        <thread>
+        <thead>
             <tr>
                 <th>Equipment</th>
                 <th>Description</th>
                 <th>Request Type</th>
-                <th>Request Type</th>
+                <th>Requested At</th>
                 <th>Loan Type</th>
                 <th>Returned At</th>
                 <th>Specifications</th>
             </tr>
-        </thread>
+        </thead>
         <tbody>
             {{#each checkoutHistory}}
                 <tr>
