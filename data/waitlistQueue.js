@@ -1,5 +1,5 @@
 import {equipment, waitlistEntries, loans} from '../config/mongoCollections.js';
-import {createRequest} from './requests.js';
+import {createRequest, formatDateTime} from './requests.js';
 import * as helpers from '../helpers/validation.js';
 import {nextAvailableState, runLoanOperation, updateCurrent} from './loans.js';
 
@@ -144,6 +144,7 @@ export const waitlistEntriesWithPosition = async (userId) => {
       ...entry,
       position: position,
       equipmentName: equipmentItem.name,
+      joinedAt: formatDateTime(entry.joinedAt),
       offered: entry.status === 'offered'
     });
   }
